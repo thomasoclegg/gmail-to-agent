@@ -653,15 +653,16 @@ async function handOffSeparate({ platform, items, combinedPrompt }, tab) {
   return { ok: true, mode: 'batchFallback', opened: 1 };
 }
 
-// Launches one or several desktop agent sessions: through the companion Native Messaging host when permitted
-// and installed, or through a single OS deep link / clipboard hand-off without the helper.
+// Launches one or several desktop agent sessions. Helper targets (Antigravity, Gemini CLI) go through the
+// companion Native Messaging host when permitted and installed, else the clipboard. Claude Code and Codex
+// always open their desktop app by deep link, even with the helper installed, so they never land in Terminal.
 async function launchApp({ platform, folder = '', sessions, batchUrl = null }, tab) {
   const target = targetById(platform);
   if (!tab || !target || target.kind !== 'app' || !Array.isArray(sessions) || !sessions.length || sessions.length > BULK_CAP) {
     throw new Error('Bad app launch request');
   }
   const cleanFolder = typeof folder === 'string' ? defang(visibleText(folder)).replace(/[\r\n]+/g, ' ').trim() : '';
-  if (await hasNativeHostPermission()) {
+  if (target.via === 'host' && (await hasNativeHostPermission())) {
     const res = await callNativeHost({
       action: 'launch',
       agent: target.id,

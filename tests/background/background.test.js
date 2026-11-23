@@ -96,10 +96,10 @@ describe('static: manifest, targets, offscreen.html', () => {
   // 1.2.0 added "scripting" and a host permission for Gmail only. 1.4.0 adds "activeTab" (no install
   // warning: tests/package/gmail-tab.mjs compares Chrome's warnings with 1.1.1's), the toolbar list as the
   // action's popup and two keyboard shortcuts. scripts/package.mjs writes the Firefox and Safari manifests from it.
-  test('manifest matches the v1.6.8 spec', () => {
+  test('manifest matches the v1.6.9 spec', () => {
     const m = JSON.parse(read('manifest.json'));
     assert.equal(m.manifest_version, 3);
-    assert.equal(m.version, '1.6.8');
+    assert.equal(m.version, '1.6.9');
     assert.equal(m.name, 'Open in AI Agent for Gmail');
     assert.equal(m.short_name, 'Open in AI Agent');
     assert.equal(
@@ -190,9 +190,9 @@ describe('static: manifest, targets, offscreen.html', () => {
 describe('background: load', () => {
   test('importScripts loads targets.js and every listener registers at top level', () => {
     const w = createWorld();
-    assert.equal(w.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.6.8&b=chrome');
+    assert.equal(w.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.6.9&b=chrome');
     const wf = createWorld({ page: { firefox: true } });
-    assert.equal(wf.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.6.8&b=firefox');
+    assert.equal(wf.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.6.9&b=firefox');
     eq(w.log.filter((e) => e.ev === 'importScripts').map((e) => e.file), ['targets.js']);
     const c = w.chrome;
     assert.equal(c.runtime.onInstalled.listeners.length, 1);
@@ -1782,6 +1782,32 @@ describe('background: moving 1.4.0\'s own instructions (1.5.0)', () => {
     eq(rLink, { ok: true, via: 'deeplink', launched: 1 });
     assert.ok(w.tabsUpdated.some((u) => u.props?.url === 'claude://code/new?q=BATCH'), 'without helper, opens single batch deep link');
     assert.ok(!w.tabsUpdated.some((u) => u.props?.url === 'claude://code/new?q=P2'), 'does not fire dropped 2nd protocol link');
+
+    // With the companion helper installed, Claude Code and Codex still open their desktop apps, never Terminal.
+    const hostCalls = [];
+    w.chrome.permissions = { ...(w.chrome.permissions || {}), contains: async () => true };
+    w.chrome.runtime.sendNativeMessage = async (_host, payload) => (hostCalls.push(payload), { ok: true, launched: 1 });
+    for (const [platform, url] of [['claude-code', 'claude://code/new?q=HOSTED'], ['codex', 'codex://threads/new?prompt=HOSTED']]) {
+      const r = await dispatch(
+        w.chrome.runtime.onMessage.listeners,
+        { target: 'background', action: 'launchApp', platform, folder: '', batchUrl: url, sessions: [{ subject: 'S', prompt: 'P', url }] },
+        GMAIL_SENDER,
+        w.log,
+      );
+      eq(r, { ok: true, via: 'deeplink', launched: 1 });
+      assert.ok(w.tabsUpdated.some((u) => u.props?.url === url), `${platform} opens its desktop deep link`);
+    }
+    eq(hostCalls, [], 'the helper is never asked to launch Claude Code or Codex');
+    const rHostAgy = await dispatch(
+      w.chrome.runtime.onMessage.listeners,
+      { target: 'background', action: 'launchApp', platform: 'antigravity', folder: '/tmp', sessions: [{ subject: 'S', prompt: 'P' }] },
+      GMAIL_SENDER,
+      w.log,
+    );
+    eq(rHostAgy, { ok: true, via: 'host', launched: 1 });
+    eq(hostCalls.map((c) => c.agent), ['antigravity'], 'Antigravity still uses the helper');
+    delete w.chrome.runtime.sendNativeMessage;
+    w.chrome.permissions.contains = async () => false;
 
     const rSepWeb = await dispatch(
       w.chrome.runtime.onMessage.listeners,
