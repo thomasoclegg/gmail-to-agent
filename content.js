@@ -57,10 +57,10 @@ if (globalThis.vpaContentLoaded !== true) {
   const THREAD_CAP = 30000;
   const SUBJECT_CAP = 80; // Claude Code names its session from the first line
   const PROMPT_CAP = 14336; // the longest prompt the desktop apps take from a link
-  const BATCH_CAP = 60000; // thread text in one bulk hand-off
+  const BATCH_CAP = 100000; // thread text in one bulk hand-off (fits 50 cut threads above SHARE_FLOOR)
   const SHARE_FLOOR = 1500; // the least a cut thread gets before threads are left out
   const BLOCK_SUBJECT_CAP = 300; // subject line of a bulk block
-  const FETCH_LANES = 4; // print views read at once
+  const FETCH_LANES = 6; // print views read at once
   const FETCH_TIMEOUT = 15000;
   const NO_MENU_CHECK = 600; // how long after a right-click Gmail's menu may take to show
   const ERRORS = {
@@ -128,7 +128,18 @@ if (globalThis.vpaContentLoaded !== true) {
 
   // The title is "<subject> - <mailbox> - <account> Mail". Take the last address
   // before the account name, in plain ASCII, so a subject can never stand in for it.
-  const mailboxName = () => document.title.match(/ - ([\w.+'-]+@[\w-]+(?:\.[\w-]+)+) - [^@]*$/)?.[1] ?? 'unknown';
+  // When Gmail's title omits the address (some search or settings views), fall back
+  // to the Google account bar outside the mail pane and message bodies.
+  function mailboxName() {
+    const fromTitle = document.title.match(/ - ([\w.+'-]+@[\w-]+(?:\.[\w-]+)+) - [^@]*$/)?.[1];
+    if (fromTitle) return fromTitle;
+    for (const el of document.querySelectorAll('header [aria-label*="@"], [role="banner"] [aria-label*="@"]')) {
+      if (el.closest('.a3s, [role="main"]')) continue;
+      const m = (el.getAttribute('aria-label') || '').match(/\b([\w.+'-]+@[\w-]+(?:\.[\w-]+)+)\b/);
+      if (m) return m[1];
+    }
+    return 'unknown';
+  }
 
   const gmailUser = () => location.pathname.match(/\/mail\/u\/(\d+)/)?.[1] ?? '0';
 
@@ -576,10 +587,15 @@ if (globalThis.vpaContentLoaded !== true) {
     const body = item.querySelector('div.a3s');
     const snippet = item.querySelector('.iA.g6') || item.querySelector('.iA');
     const text = body ? tidy(body.innerText) : '';
+    const attachments = [...item.querySelectorAll('span.aV3')]
+      .filter((el) => !el.closest('.a3s'))
+      .map((el) => shorten(oneLine(el.textContent), 200))
+      .filter(Boolean);
     return {
       name: from?.getAttribute('name') || '',
       email: from?.getAttribute('email') || '',
       date: item.querySelector('span.g3')?.title || '',
+      attachments,
       full: !!body,
       cut: text.length > BODY_CAP,
       body: body
@@ -621,7 +637,8 @@ if (globalThis.vpaContentLoaded !== true) {
     if (m.note) return m.note;
     if (m.raw) return m.raw;
     const from = m.name && m.email ? `${m.name} <${m.email}>` : m.name || m.email || 'unknown';
-    return [`From: ${from}`, `Date: ${m.date || 'unknown'}`, m.body].join('\n');
+    const files = Array.isArray(m.attachments) && m.attachments.length ? [`Attachments: ${[...new Set(m.attachments)].join(', ')}`] : [];
+    return [`From: ${from}`, `Date: ${m.date || 'unknown'}`, ...files, m.body].join('\n');
   }
 
   const threadBlock = (thread) => defang(visibleText([`Subject: ${thread.subject}`, ...thread.messages.map(formatMessage)].join('\n\n')));
@@ -1110,7 +1127,7 @@ if (globalThis.vpaContentLoaded !== true) {
             : res.mode === 'needsAccessibility'
               ? `${countNote}Opened ${target.name} (prompt copied). Toggle Google Chrome ON once in macOS Accessibility settings so future clicks auto-paste into a new chat.`
               : res.mode === 'pasteAntigravity'
-                ? `${countNote}Copied. In Antigravity: press Cmd+N for a new chat, then ${PASTE_KEYS} and Enter.`
+                ? `${countNote}Copied. In Antigravity: press Cmd+Shift+O for a new chat, then ${PASTE_KEYS} and Enter.`
                 : res.mode === 'pasteSwitchAntigravity'
                   ? `${countNote}Copied. Click Antigravity in the top bar (View > Toggle Antigravity), then ${PASTE_KEYS} and Enter.`
                   : res.mode === 'copyAntigravity'
@@ -1254,6 +1271,7 @@ if (globalThis.vpaContentLoaded !== true) {
   const shouldSeparate = (target, batch, modeOverride) =>
     batch.from !== 'unread' &&
     target.kind !== 'copy' &&
+    !(target.id === 'antigravity' && IS_MAC) &&
     bulkModeOf(modeOverride ?? settings.bulkMode) === 'separate' &&
     batch.threads.length >= 2 &&
     batch.threads.length <= SEPARATE_CAP;

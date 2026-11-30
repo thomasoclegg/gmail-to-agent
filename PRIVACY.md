@@ -1,6 +1,6 @@
 # Privacy policy: Open in AI Agent for Gmail
 
-Last updated: 22 November 2026 (version 1.6.9)
+Last updated: 30 November 2026 (version 1.7.0)
 
 This extension runs entirely on your computer. It has no server, no analytics and no tracking. The only requests it makes itself go to Gmail, for the print view of emails you chose (see below). Nothing is sent to me.
 
@@ -15,22 +15,22 @@ When you right-click in Gmail, it checks whether you clicked an email so it can 
 - the account number in the Gmail web address (for example `/u/0/`), to build a link back to the thread,
 - for Claude Code, Antigravity and Gemini CLI (never Codex), the thread's subject, so the session is named after the email.
 
-It does not use the body or attachments, and Codex does not get the subject. It takes the mailbox address from the Gmail tab's title and ignores the rest of the title.
+It does not use the body or attachments, and Codex does not get the subject. It takes the mailbox address from the Gmail tab's title (or the Google account badge in the header when the title omits it) and ignores the rest of the title.
 
 **A web AI** (Claude, ChatGPT, Gemini, Microsoft Copilot, Perplexity, Grok, Le Chat or DeepSeek) **or "Copy thread for any AI"**, one thread:
 
 - the mailbox address, thread ID and account number, as above,
-- from the thread you chose only: the subject, each sender's name and email address, each message's date, and the text of each message as Gmail shows it.
+- from the thread you chose only: the subject, each sender's name and email address, each message's date, any attachment filenames Gmail displays, and the text of each message as Gmail shows it.
 
-If you picked it from an inbox row, the extension opens that thread first so it can read it. Gmail marks the thread as read, as it does whenever you open one. The extension then expands the thread's messages. The extension does not read attachments, other threads or anything else in your mailbox. If it cannot read the thread, it uses only the subject and the Gmail link, and says so.
+If you picked it from an inbox row, the extension opens that thread first so it can read it. Gmail marks the thread as read, as it does whenever you open one. The extension then expands the thread's messages. The extension does not read attachment contents, other threads or anything else in your mailbox. If it cannot read the thread, it uses only the subject and the Gmail link, and says so.
 
-**Several emails at once** (two or more ticked in the inbox list, up to 25, or Triage unread):
+**Several emails at once** (two or more ticked in the inbox list, up to 50, or Triage unread):
 
 - For any AI: the mailbox address and account number, and each ticked thread's ID, subject and preview as the inbox list shows them.
 - Claude Code gets each thread's ID, Gmail link and subject in its prompt. Codex gets the IDs and links only.
-- For a web AI or "Copy N emails for any AI", also the full text of each ticked thread from Gmail's print view of it: each message's sender, recipients, date and text. Attachments are not read.
+- For a web AI or "Copy N emails for any AI", also the full text of each ticked thread from Gmail's print view of it: each message's sender, recipients, date and text. Attachment contents are not read.
 
-**Triage unread** (the button in Gmail's toolbar with nothing ticked, from 1.4.0) reads the same details as above for the unread emails on the page of the list you are looking at, up to 25. It finds them in the list as Gmail draws it and never clicks or opens one.
+**Triage unread** (the button in Gmail's toolbar with nothing ticked, from 1.4.0) reads the same details as above for the unread emails on the page of the list you are looking at, up to 50. It finds them in the list as Gmail draws it and never clicks or opens one.
 
 To get a print view, the extension asks Gmail for it from your Gmail tab, signed in as you already are, the same way the page itself would. It does not open, click or change anything in Gmail, so an unread email stays unread (checked on a real Gmail account on 4 November 2026). Apart from opening a thread you picked from an inbox row (above), the extension itself changes nothing in Gmail: it sends nothing, saves no draft and changes no label.
 
@@ -55,7 +55,7 @@ Gmail requires a session key in that request. Each time you pick several emails 
 
 **Web AIs and "Copy":** the prompt, including the email text or the text you selected, and a saved prompt's text for the web AIs and Copy if you use one, is put on your computer's clipboard. A short note in the page says so; on a page that takes no script from extensions, such as a browser page, the note shows on the extension's icon instead, for a few seconds. For a web AI the extension then opens that AI's website in a new tab. The address it opens is fixed (for example `https://chatgpt.com/`) and carries no email content. The AI site receives only what you paste into it and send. "Copy" opens nothing.
 
-Like anything you copy yourself, the text stays on your clipboard until you copy something else, and any app that can read your clipboard can read it. On Windows, clipboard history keeps it after that, and syncs it to your other devices if you have turned on clipboard sync. For several emails, the clipboard can hold up to 25 threads at once.
+Like anything you copy yourself, the text stays on your clipboard until you copy something else, and any app that can read your clipboard can read it. On Windows, clipboard history keeps it after that, and syncs it to your other devices if you have turned on clipboard sync. For several emails, the clipboard can hold up to 50 threads at once.
 
 Nothing is sent to me. What you hand to an AI app or website goes to that service, and its own terms and privacy policy cover what it does with it.
 

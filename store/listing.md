@@ -1,6 +1,6 @@
 # Chrome Web Store listing: Open in AI Agent for Gmail
 
-Paste-ready answers for the Developer Dashboard. Upload `dist/open-in-ai-agent-v1.6.9.zip`, built by `node scripts/package.mjs` (the Chrome package, manifest at the zip root, version 1.6.9).
+Paste-ready answers for the Developer Dashboard. Upload `dist/open-in-ai-agent-v1.7.0.zip`, built by `node scripts/package.mjs` (the Chrome package, manifest at the zip root, version 1.7.0).
 
 This one listing serves Chrome and every browser that installs from the Chrome Web Store: Chromium, Brave, Opera, Vivaldi, Arc and Perplexity Comet. Edge has its own store (`store/listing-edge.md`, same package) and Firefox its own package and store (`store/listing-firefox.md`). Safari is planned. Internet Explorer is retired and has no extensions.
 
@@ -14,15 +14,15 @@ When the listing is live, paste its address into `STORES.chrome` at the top of t
 
 **Description:**
 
-Right-click one email or tick several in Gmail to open separate named sessions in Claude or ChatGPT, or launch local desktop agents such as Claude Code, Codex and Antigravity. Six more web chats and terminal agents are available in Settings, as shown in the screenshots and on the website. Triage up to 25 unread threads at once without marking them read. Runs locally on your computer: open source (MIT), no server, no account and no subscription.
+Right-click one email or tick several in Gmail to open separate named sessions in Claude or ChatGPT, or launch local desktop agents such as Claude Code, Codex and Antigravity. Six more web chats and terminal agents are available in Settings, as shown in the screenshots and on the website. Triage up to 50 unread threads at once without marking them read. Runs locally on your computer: open source (MIT), no server, no account and no subscription.
 
 Set up in two steps
 1. Add the extension.
 2. Tick the tools you use on the settings page that opens.
 Then right-click any email in your inbox. Tabs that are already open need no reload.
 
-New in 1.6: separate sessions, desktop companion and auto-fill
-• Separate sessions per ticked email: ticking 2 to 5 emails opens a separate chat tab or named desktop session for each thread by default, so unrelated threads never mix and each conversation gets titled after its own subject. Prefer one combined prompt? Switch Multiple emails to One combined batch on Settings or in the toolbar popup (6 to 25 ticked emails combine automatically).
+New in 1.7: 50-email batches, separate sessions, desktop companion and auto-fill
+• Separate sessions per ticked email: ticking 2 to 5 emails opens a separate chat tab or named desktop session for each thread by default, so unrelated threads never mix and each conversation gets titled after its own subject. Prefer one combined prompt? Switch Multiple emails to One combined batch on Settings or in the toolbar popup (6 to 50 ticked emails combine automatically).
 • Local desktop and CLI companion: run the optional companion script once on Mac or Windows (with short setup walkthrough clips on the website) so desktop and terminal coding agents launch straight into your chosen working folder with named sessions and read threads through their own mailbox connection.
 • Optional prompt-box auto-fill: turn on composer auto-fill on Settings to place the prepared prompt straight into the input box on newly opened web chat tabs without pressing Enter, so nothing sends until you review it.
 
@@ -35,7 +35,7 @@ What happens when you click
 • Browser toolbar icon and keyboard shortcuts: open the quick-pick list (with a per-send prompt style selector) or send straight to the tool you used last, never to an agent that starts before you review.
 
 Several emails and Triage unread
-• Tick up to 25 emails, or click Triage unread in the inbox toolbar with nothing ticked.
+• Tick up to 50 emails, or click Triage unread in the inbox toolbar with nothing ticked.
 • Background print-view reader: reads ticked and triaged threads in the background without clicking or opening them, so unread messages stay unread.
 • Triage unread sorts every thread into Action (owner, deadline and next step), Consolidate (related threads merged), Disregard (newsletters, alerts and receipts) and Draft (substantive replies, saved as drafts only when you approve).
 

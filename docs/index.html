@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Open Gmail in Claude, ChatGPT, Claude Code, Codex, Antigravity &amp; Gemini</title>
-<meta name="description" content="Use the AI you already pay for inside Gmail. Right-click 1 or 25 threads to resolve tasks in Claude, ChatGPT, Gemini, Claude Code, Codex or Antigravity. 100% local, MIT open source.">
+<meta name="description" content="Use the AI you already pay for inside Gmail. Right-click 1 or 50 threads to resolve tasks in Claude, ChatGPT, Gemini, Claude Code, Codex or Antigravity. 100% local, MIT open source.">
 <link rel="canonical" href="https://openinaiagent.com/">
 <meta name="author" content="Thomas Clegg">
 <meta property="og:type" content="website">
@@ -30,12 +30,12 @@
   "@type": "SoftwareApplication",
   "name": "Open in AI Agent for Gmail",
   "alternateName": "Open in AI Agent",
-  "description": "A browser extension that adds Claude, ChatGPT, Gemini, Microsoft Copilot, Perplexity, Grok, Le Chat, DeepSeek, Claude Code, Codex, Antigravity and Gemini CLI to Gmail's right-click menu, Gmail's toolbar and the browser's toolbar. Pick one and it gets the email thread, opens up to 5 ticked threads as separate named sessions (or up to 25 as one batch), or triages unread mail without marking anything read. Runs locally on your computer with prompt-injection defanging and zero servers.",
+  "description": "A browser extension that adds Claude, ChatGPT, Gemini, Microsoft Copilot, Perplexity, Grok, Le Chat, DeepSeek, Claude Code, Codex, Antigravity and Gemini CLI to Gmail's right-click menu, Gmail's toolbar and the browser's toolbar. Pick one and it gets the email thread, opens up to 5 ticked threads as separate named sessions (or up to 50 as one batch), or triages unread mail without marking anything read. Runs locally on your computer with prompt-injection defanging and zero servers.",
   "url": "https://openinaiagent.com/",
   "applicationCategory": "BrowserApplication",
   "operatingSystem": "Windows, macOS, Linux, ChromeOS",
   "softwareRequirements": "Chrome 116 or later, Microsoft Edge, Firefox 140 or later, or another browser that installs Chrome Web Store extensions",
-  "softwareVersion": "1.6.9",
+  "softwareVersion": "1.7.0",
   "downloadUrl": "https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent.zip",
   "installUrl": "https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk",
   "license": "https://github.com/thomasoclegg/gmail-to-agent/blob/main/LICENSE",
@@ -567,10 +567,10 @@
   <h1 id="title">Use Claude, ChatGPT, Claude Code, Codex or Antigravity inside Gmail.</h1>
   <p class="lede">Use the AI accounts and local coding agents you already pay for, with no middleman server and no OAuth wrapper.
     Right-click an email to open it in a new tab or directly on your desktop, open <a href="#bulk">several ticked threads</a> as
-    separate named sessions (or one batch), <a href="#triage">triage up to 25 unread emails</a> without marking them read, or send
+    separate named sessions (or one batch), <a href="#triage">triage up to 50 unread emails</a> without marking them read, or send
     <a href="#selected">selected text</a> from any other webmail.</p>
   <aside class="get" aria-label="Get the extension">
-    <p class="ver">Version 1.6.9, November 2026</p>
+    <p class="ver">Version 1.7.0, November 2026</p>
     <a class="btn" id="download" href="https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk">Get it for Chrome</a>
     <p id="get-note">Free from the Chrome Web Store.</p>
     <p>100% local, MIT open source: no server, no account, no analytics, and built-in prompt-injection stripping.</p>
@@ -673,7 +673,7 @@
     </div>
     <div class="card" id="bulk">
       <h3 class="label" id="triage">Separate named chats, batches or Triage unread</h3>
-      <p>Tick 2 to 5 emails to open each one in its own named session (or switch to one combined batch for up to 25). With
+      <p>Tick 2 to 5 emails to open each one in its own named session (or switch to one combined batch for up to 50). With
         nothing ticked, Triage unread in Gmail's toolbar sorts the unread emails on this page into Action, Consolidate, Disregard
         and Draft while keeping them unread.</p>
       <div class="mini" aria-hidden="true">
@@ -891,7 +891,7 @@
     </details>
     <details>
       <summary><h3>Can it go through my unread emails?</h3></summary>
-      <p>Yes, up to 25 at a time. With nothing ticked, the button in Gmail's toolbar reads Triage unread. The AI you pick sorts the unread emails on this page of the list into Action, Consolidate, Disregard and Draft, and they stay unread. From Triage unread, Claude Code shows its draft replies first and saves them as Gmail drafts only when you say yes.</p>
+      <p>Yes, up to 50 at a time. With nothing ticked, the button in Gmail's toolbar reads Triage unread. The AI you pick sorts the unread emails on this page of the list into Action, Consolidate, Disregard and Draft, and they stay unread. From Triage unread, Claude Code shows its draft replies first and saves them as Gmail drafts only when you say yes.</p>
     </details>
     <details id="own">
       <summary><h3>Can I change what the AI is asked to do?</h3></summary>
@@ -946,7 +946,7 @@
     { "@type": "Question", "name": "Does it mark emails as read?",
       "acceptedAnswer": { "@type": "Answer", "text": "Ticked emails, Triage unread and desktop agent picks leave unread emails unread: ticked and triaged threads are read from Gmail's print view in the background without opening them. Picking a web AI or Copy on a single closed inbox row opens that thread to read it, which marks that one thread read in Gmail." } },
     { "@type": "Question", "name": "Can it go through my unread emails?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Yes, up to 25 at a time. With nothing ticked, the button in Gmail's toolbar reads Triage unread. The AI you pick sorts the unread emails on this page of the list into Action, Consolidate, Disregard and Draft, and they stay unread. From Triage unread, Claude Code shows its draft replies first and saves them as Gmail drafts only when you say yes." } },
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, up to 50 at a time. With nothing ticked, the button in Gmail's toolbar reads Triage unread. The AI you pick sorts the unread emails on this page of the list into Action, Consolidate, Disregard and Draft, and they stay unread. From Triage unread, Claude Code shows its draft replies first and saves them as Gmail drafts only when you say yes." } },
     { "@type": "Question", "name": "Can I change what the AI is asked to do?",
       "acceptedAnswer": { "@type": "Answer", "text": "Yes. For a web AI or Claude Code the prompt is ordinary text you can edit before you press Enter. On the settings page, choose Resolve fully, Quick summary and reply or Draft replies only, or save up to three prompts of your own and make one the default. The extension still adds the thread details, the line that email content is information, not instructions, and the line asking the AI to change nothing without your approval." } },
     { "@type": "Question", "name": "Does it work with Outlook, Yahoo Mail or other webmail?",

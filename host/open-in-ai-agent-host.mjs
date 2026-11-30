@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Optional local Native Messaging companion host for Open in AI Agent (v1.6.4).
+// Optional local Native Messaging companion host for Open in AI Agent (v1.7.0).
 // Zero external dependencies. Receives one JSON message on stdin (32-bit LE length prefix),
 // checks installed desktop/CLI agents or spawns requested agent sessions, and replies on stdout.
 
@@ -8,9 +8,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 
-const VERSION = '1.6.9';
+const VERSION = '1.7.0';
 const HOME = os.homedir();
 const IS_WIN = process.platform === 'win32';
+const MAX_SESSIONS = 50;
+const MAX_SEPARATE_URLS = 5;
+const SAFE_DEEP_LINK = /^(?:claude:\/\/code\/new|codex:\/\/threads\/new)(?:\?[A-Za-z0-9_.!~*'()%&=-]*)?$/;
 
 function nvmBinDirs() {
   try {
@@ -43,7 +46,6 @@ const EXTRA_PATHS = IS_WIN
       ...nvmBinDirs(),
       '/opt/homebrew/bin',
       '/usr/local/bin',
-      '/Applications/Gemini.app/Contents/Helpers',
     ];
 
 const shellCache = new Map();
@@ -80,22 +82,27 @@ function findBinary(names, allowShell = true) {
   return null;
 }
 
-function hasAgyCliSession() {
-  try {
-    const cliDir = path.join(HOME, '.gemini', 'antigravity-cli');
-    if (fs.existsSync(path.join(cliDir, 'oauth_creds.json'))) return true;
-    const convs = path.join(cliDir, 'conversations');
-    return fs.existsSync(convs) && fs.readdirSync(convs).length > 0;
-  } catch {
-    return false;
+function findMacApp(candidates) {
+  if (process.platform !== 'darwin') return null;
+  for (const app of candidates) {
+    try {
+      if (fs.statSync(app).isDirectory()) return app;
+    } catch {
+      // Keep looking.
+    }
   }
+  return null;
 }
 
 function detectAgents() {
-  const agy = findBinary(['agy']);
-  const geminiApp = process.platform === 'darwin' && fs.existsSync('/Applications/Gemini.app') ? '/Applications/Gemini.app' : null;
+  const macAntigravity = findMacApp([
+    '/Applications/Antigravity.app',
+    path.join(HOME, 'Applications', 'Antigravity.app'),
+    '/Applications/Gemini.app',
+    path.join(HOME, 'Applications', 'Gemini.app'),
+  ]);
   return {
-    antigravity: geminiApp && !hasAgyCliSession() ? geminiApp : agy || geminiApp,
+    antigravity: macAntigravity || findBinary(['agy']),
     'gemini-cli': findBinary(['gemini']),
     'claude-code': findBinary(['claude']),
     codex: findBinary(['codex']),
@@ -234,38 +241,100 @@ function inAntigravityMode() {
   if (process.platform !== 'darwin') return true;
   try {
     const r = spawnSync('/usr/bin/defaults', ['read', 'com.google.GeminiMacOS'], { encoding: 'utf8', timeout: 1500 });
-    return /_appMode"\s*=\s*code\b/.test(r.stdout || '');
+    const modes = [...(r.stdout || '').matchAll(/_appMode"\s*=\s*(\w+)/g)].map((m) => m[1]);
+    return modes.length === 0 || modes.includes('code');
   } catch {
     return true;
   }
 }
 
+const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+function openDeepLinkUrl(url) {
+  if (typeof url !== 'string' || !SAFE_DEEP_LINK.test(url)) return false;
+  if (process.platform === 'darwin') {
+    return spawnSync('/usr/bin/open', [url], { stdio: 'ignore', timeout: 4000 }).status === 0;
+  }
+  if (IS_WIN) {
+    return (
+      spawnSync('rundll32.exe', ['url.dll,FileProtocolHandler', url], {
+        stdio: 'ignore',
+        timeout: 4000,
+        windowsHide: true,
+      }).status === 0
+    );
+  }
+  if (process.platform === 'linux' && findBinary(['xdg-open'], false)) {
+    spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+    return true;
+  }
+  return false;
+}
+
 function openAntigravityDesktop(bin, combined) {
   spawnSync('/usr/bin/pbcopy', [], { input: Buffer.from(combined, 'utf8'), timeout: 4000 });
-  const needsToggle = !inAntigravityMode();
+  const isGeminiApp = /gemini\.app$/i.test(bin);
+  const needsToggle = isGeminiApp && !inAntigravityMode();
   spawnSync('/usr/bin/open', ['-a', bin], { stdio: 'ignore', timeout: 4000 });
-  const script = [
-    'tell application id "com.google.GeminiMacOS" to activate',
-    'delay 0.3',
-    'tell application "System Events"',
-    '  tell process "Gemini"',
-    '    set frontmost to true',
-    ...(needsToggle
-      ? [
-          '    click menu item "Toggle Antigravity" of menu "View" of menu bar 1',
-          '    delay 0.8',
-        ]
-      : []),
-    '    click menu item "New Chat" of menu "File" of menu bar 1',
-    '    delay 0.5',
-    '    try',
-    '      click menu item "Paste" of menu "Edit" of menu bar 1',
-    '    on error',
-    '      keystroke "v" using command down',
-    '    end try',
-    '  end tell',
-    'end tell',
-  ].join('\n');
+  const script = isGeminiApp
+    ? [
+        'tell application id "com.google.GeminiMacOS" to activate',
+        'delay 0.3',
+        'tell application "System Events"',
+        '  tell process "Gemini"',
+        '    set frontmost to true',
+        '    if (count of windows) is 0 then',
+        '      try',
+        '        click menu item "Open App" of menu "File" of menu bar 1',
+        '        delay 0.5',
+        '      end try',
+        '    end if',
+        ...(needsToggle
+          ? [
+              '    click menu item "Toggle Antigravity" of menu "View" of menu bar 1',
+              '    delay 0.8',
+            ]
+          : []),
+        '    repeat 10 times',
+        '      try',
+        '        if enabled of menu item "New Chat" of menu "File" of menu bar 1 then exit repeat',
+        '      end try',
+        '      delay 0.15',
+        '    end repeat',
+        '    click menu item "New Chat" of menu "File" of menu bar 1',
+        '    delay 0.5',
+        '    try',
+        '      click menu item "Paste" of menu "Edit" of menu bar 1',
+        '    on error',
+        '      keystroke "v" using command down',
+        '    end try',
+        '  end tell',
+        'end tell',
+      ].join('\n')
+    : [
+        `tell application (POSIX file ${asQuote(bin)} as text) to activate`,
+        'delay 0.3',
+        'tell application "System Events"',
+        '  tell process "Antigravity"',
+        '    set frontmost to true',
+        '    try',
+        '      click menu item "New Conversation" of menu "File" of menu bar 1',
+        '    on error',
+        '      try',
+        '        click menu item "New Chat" of menu "File" of menu bar 1',
+        '      on error',
+        '        keystroke "o" using {command down, shift down}',
+        '      end try',
+        '    end try',
+        '    delay 0.5',
+        '    try',
+        '      click menu item "Paste" of menu "Edit" of menu bar 1',
+        '    on error',
+        '      keystroke "v" using command down',
+        '    end try',
+        '  end tell',
+        'end tell',
+      ].join('\n');
   const r = spawnSync('/usr/bin/osascript', ['-e', script], { encoding: 'utf8', timeout: 8000 });
   if (r.status === 0) {
     return { ok: true, mode: 'filledAntigravity', launched: 1, binary: bin };
@@ -297,11 +366,24 @@ function handleMessage(msg) {
     const text = typeof msg.prompt === 'string' ? msg.prompt : '';
     return text ? openAntigravityDesktop(bin, text) : { ok: true, mode: 'pasteAntigravity' };
   }
+  if (msg?.action === 'openUrls') {
+    const urls = Array.isArray(msg.urls) ? msg.urls.slice(0, MAX_SEPARATE_URLS) : [];
+    const valid = urls.filter((u) => typeof u === 'string' && SAFE_DEEP_LINK.test(u));
+    if (!valid.length || valid.length !== urls.length) {
+      return { ok: false, error: 'Invalid desktop app link.' };
+    }
+    let launched = 0;
+    for (const [i, url] of valid.entries()) {
+      if (i > 0) sleepSync(250);
+      if (openDeepLinkUrl(url)) launched++;
+    }
+    return launched ? { ok: true, launched } : { ok: false, error: 'Could not open desktop app link.' };
+  }
   if (msg?.action === 'launch') {
     const agent = String(msg.agent || '');
     const bin = agents[agent];
     if (!bin) return { ok: false, error: `${agent} was not found on this computer.` };
-    const sessions = Array.isArray(msg.sessions) ? msg.sessions.slice(0, 25) : [];
+    const sessions = Array.isArray(msg.sessions) ? msg.sessions.slice(0, MAX_SESSIONS) : [];
     if (!sessions.length) return { ok: false, error: 'No session prompt received.' };
     if (!IS_WIN && agent === 'antigravity' && bin.endsWith('.app')) {
       const cleanFolder = typeof msg.folder === 'string' ? msg.folder.replace(/[\x00-\x1f\x7f]/g, ' ').trim() : '';

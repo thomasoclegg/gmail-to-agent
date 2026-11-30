@@ -466,8 +466,8 @@ async function sendSelection(target, text, tab, cut = 0, inGmail = false) {
     if (focused?.mode === 'needsAccessibility') {
       return note(tab, `${copied} Allow Google Chrome once in macOS Accessibility settings so Antigravity auto-pastes into a new chat.`);
     }
-    if (focused?.ok) return note(tab, `${copied} In Antigravity: press Cmd+N for a new chat, then ${PASTE_KEYS} and Enter.`);
-    return note(tab, `${copied} Switch to Antigravity, press Cmd+N, then ${PASTE_KEYS} and Enter.`);
+    if (focused?.ok) return note(tab, `${copied} In Antigravity: press Cmd+Shift+O for a new chat, then ${PASTE_KEYS} and Enter.`);
+    return note(tab, `${copied} Switch to Antigravity, press Cmd+Shift+O, then ${PASTE_KEYS} and Enter.`);
   }
   if (target.kind === 'copy' || target.id === 'gemini-cli') {
     const dest = target.kind === 'copy' ? 'any AI' : target.name;
@@ -655,7 +655,9 @@ async function handOffSeparate({ platform, items, combinedPrompt }, tab) {
 
 // Launches one or several desktop agent sessions. Helper targets (Antigravity, Gemini CLI) go through the
 // companion Native Messaging host when permitted and installed, else the clipboard. Claude Code and Codex
-// always open their desktop app by deep link, even with the helper installed, so they never land in Terminal.
+// always open their desktop app by deep link, never Terminal: when 2 to 5 separate sessions are requested and
+// the companion helper is permitted, openUrls opens each deep link via the OS URL handler so Chrome's one-link
+// gesture cap never drops sessions 2..N; otherwise batchUrl opens one combined desktop session.
 async function launchApp({ platform, folder = '', sessions, batchUrl = null }, tab) {
   const target = targetById(platform);
   if (!tab || !target || target.kind !== 'app' || !Array.isArray(sessions) || !sessions.length || sessions.length > BULK_CAP) {
@@ -684,6 +686,13 @@ async function launchApp({ platform, folder = '', sessions, batchUrl = null }, t
     const folderLine = cleanFolder ? `Working folder: ${cleanFolder}\n\n` : '';
     await copyText(sessions.map((s) => `${folderLine}${String(s?.prompt || '')}`).join('\n\n---\n\n'));
     return { ok: true, via: 'clipboard', mode: 'copyOnly', launched: 1 };
+  }
+  if (sessions.length > 1 && sessions.length <= SEPARATE_CAP && (await hasNativeHostPermission())) {
+    const urls = sessions.map((s) => s?.url).filter((u) => typeof u === 'string' && DEEP_LINK.test(u));
+    if (urls.length === sessions.length) {
+      const res = await callNativeHost({ action: 'openUrls', urls });
+      if (res?.ok) return { ok: true, via: 'deeplink', launched: res.launched || urls.length };
+    }
   }
   const singleUrl =
     typeof batchUrl === 'string' && DEEP_LINK.test(batchUrl)

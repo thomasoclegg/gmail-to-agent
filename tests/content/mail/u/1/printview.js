@@ -175,7 +175,7 @@ PV.P7 = {
   messages: [{ name: 'Billing', email: 'billing@ledgerly.test', date: 'Wed, Nov 4, 2026 at 8:00 AM', to: PV_EMAIL, html: '<div>Invoice attached.</div>', expect: 'Invoice attached.' }],
 };
 
-// 30 more rows with 300-character subjects and 9,000-character bodies, for the caps.
+// 55 more rows with 300-character subjects and 9,000-character bodies, for the 50-email caps.
 const WORDS = 'pallet mulch gravel bark compost order invoice delivery depot carton lot batch'.split(' ');
 const longWords = (seed, len) => {
   const out = [];
@@ -187,7 +187,7 @@ const longWords = (seed, len) => {
   }
   return out.join(' ').slice(0, len);
 };
-for (let i = 1; i <= 30; i++) {
+for (let i = 1; i <= 55; i++) {
   const key = `N${String(i).padStart(2, '0')}`;
   const body = `${key}-BODY-START ${longWords(i, 9000)}`;
   PV[key] = {

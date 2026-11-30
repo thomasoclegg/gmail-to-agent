@@ -461,7 +461,7 @@ function createWorld(opts = {}) {
     error: (...a) => world.warnings.push(a.map(String).join(' ')),
     warn: (...a) => world.warnings.push(a.map(String).join(' ')),
   };
-  const globals = { chrome, console: sandboxConsole, setTimeout, clearTimeout, queueMicrotask };
+  const globals = { chrome, console: sandboxConsole, setTimeout, clearTimeout, queueMicrotask, ...(opts.navigator ? { navigator: opts.navigator } : {}) };
   if (opts.page) Object.assign(globals, backgroundPage(world, opts.page));
   if (opts.page) delete chrome.offscreen;
   if (opts.page?.firefox) chrome.runtime.getBrowserInfo = async () => ({ name: 'Firefox', vendor: 'Mozilla', version: '140.0' });

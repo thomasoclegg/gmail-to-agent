@@ -1461,9 +1461,9 @@ await scenario('P03 toolbar list with ticked emails: the count in the line and t
   await openPopup({ targets: ['claude', 'codex'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 3, total: 3, thread: false } } } });
   let p = await popupState();
   check(p.context === 'For the 3 emails you ticked.' && same(p.buttons.map((b) => b.label), ['Open 3 in Codex', 'Ask Claude about 3 emails']), 'three ticked', p);
-  await openPopup({ targets: ['claude'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 25, total: 30, thread: false } } } });
+  await openPopup({ targets: ['claude'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 50, total: 55, thread: false } } } });
   p = await popupState();
-  check(p.context === 'For the first 25 of the 30 emails you ticked.' && p.buttons[0].label === 'Ask Claude about 25 emails', 'thirty ticked: the 25 that will go', p);
+  check(p.context === 'For the first 50 of the 55 emails you ticked.' && p.buttons[0].label === 'Ask Claude about 50 emails', 'fifty-five ticked: the 50 that will go', p);
   await openPopup({ targets: ['claude'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 1, total: 1, thread: false } } } });
   check((await popupState()).context === 'For the email you ticked.', 'one ticked');
   await openPopup({ targets: ['claude'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 0, total: 0, thread: false } } } });
@@ -1618,7 +1618,7 @@ await scenario('P09 toolbar list (1.5.0): a compact "Style for this send" picker
 
 await scenario('P07 toolbar list: fits 320 px in light and dark with the longest labels; text 4.5:1 and the focus ring 3:1; no HTML sinks or inline scripts', async (check) => {
   for (const scheme of ['light', 'dark']) {
-    await openPopup({ targets: TARGETS.map((t) => t.id), promptStyle: 'saved3', savedPrompt3: { name: 'W'.repeat(40), desktop: 'D', web: '' } }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 25, total: 30, thread: false } } }, commands: COMMANDS }, { scheme });
+    await openPopup({ targets: TARGETS.map((t) => t.id), promptStyle: 'saved3', savedPrompt3: { name: 'W'.repeat(40), desktop: 'D', web: '' } }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 50, total: 55, thread: false } } }, commands: COMMANDS }, { scheme });
     await sleep(40);
     const o = await evaluate(`(() => { const w = document.documentElement.clientWidth; const over = [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > w + 0.5 || r.left < -0.5); }).map((e) => e.tagName + '.' + e.className);
       return { w, scroll: document.documentElement.scrollWidth, over }; })()`);

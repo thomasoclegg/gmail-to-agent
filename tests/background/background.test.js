@@ -96,10 +96,10 @@ describe('static: manifest, targets, offscreen.html', () => {
   // 1.2.0 added "scripting" and a host permission for Gmail only. 1.4.0 adds "activeTab" (no install
   // warning: tests/package/gmail-tab.mjs compares Chrome's warnings with 1.1.1's), the toolbar list as the
   // action's popup and two keyboard shortcuts. scripts/package.mjs writes the Firefox and Safari manifests from it.
-  test('manifest matches the v1.6.9 spec', () => {
+  test('manifest matches the v1.7.0 spec', () => {
     const m = JSON.parse(read('manifest.json'));
     assert.equal(m.manifest_version, 3);
-    assert.equal(m.version, '1.6.9');
+    assert.equal(m.version, '1.7.0');
     assert.equal(m.name, 'Open in AI Agent for Gmail');
     assert.equal(m.short_name, 'Open in AI Agent');
     assert.equal(
@@ -190,9 +190,9 @@ describe('static: manifest, targets, offscreen.html', () => {
 describe('background: load', () => {
   test('importScripts loads targets.js and every listener registers at top level', () => {
     const w = createWorld();
-    assert.equal(w.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.6.9&b=chrome');
+    assert.equal(w.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.0&b=chrome');
     const wf = createWorld({ page: { firefox: true } });
-    assert.equal(wf.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.6.9&b=firefox');
+    assert.equal(wf.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.0&b=firefox');
     eq(w.log.filter((e) => e.ev === 'importScripts').map((e) => e.file), ['targets.js']);
     const c = w.chrome;
     assert.equal(c.runtime.onInstalled.listeners.length, 1);
@@ -1419,6 +1419,16 @@ describe('background: keyboard shortcuts (1.4.0)', () => {
       ),
       ['copy', null, null, null, 'claude', null, 'copy'],
     );
+    // On macOS, Antigravity opens in the desktop app and waits for Enter, so send-to-last may target it while still blocking Gemini CLI and Codex.
+    const wMac = createWorld({ navigator: { platform: 'MacIntel' } });
+    eq(
+      clone(
+        wMac.evalIn(
+          "[shortcutTarget(pickTargets(['antigravity', 'gemini-cli', 'claude']), 'antigravity'), shortcutTarget(pickTargets(['antigravity', 'claude']), ''), shortcutTarget(pickTargets(['gemini-cli', 'claude']), 'gemini-cli')].map((t) => t && t.id)",
+        ),
+      ),
+      ['antigravity', 'antigravity', null],
+    );
   });
 
   test('no AI picked: the settings page opens; outside Gmail: the toolbar list opens to say what to do', async () => {
@@ -1784,9 +1794,14 @@ describe('background: moving 1.4.0\'s own instructions (1.5.0)', () => {
     assert.ok(!w.tabsUpdated.some((u) => u.props?.url === 'claude://code/new?q=P2'), 'does not fire dropped 2nd protocol link');
 
     // With the companion helper installed, Claude Code and Codex still open their desktop apps, never Terminal.
+    // Single-session launches go straight to openApp; 2 to 5 separate sessions use openUrls via the OS URL handler
+    // (falling back to batchUrl if openUrls fails), never action: 'launch' in Terminal.
     const hostCalls = [];
     w.chrome.permissions = { ...(w.chrome.permissions || {}), contains: async () => true };
-    w.chrome.runtime.sendNativeMessage = async (_host, payload) => (hostCalls.push(payload), { ok: true, launched: 1 });
+    w.chrome.runtime.sendNativeMessage = async (_host, payload) => (
+      hostCalls.push(payload),
+      payload.action === 'openUrls' ? { ok: true, launched: payload.urls.length } : { ok: true, launched: 1 }
+    );
     for (const [platform, url] of [['claude-code', 'claude://code/new?q=HOSTED'], ['codex', 'codex://threads/new?prompt=HOSTED']]) {
       const r = await dispatch(
         w.chrome.runtime.onMessage.listeners,
@@ -1797,15 +1812,34 @@ describe('background: moving 1.4.0\'s own instructions (1.5.0)', () => {
       eq(r, { ok: true, via: 'deeplink', launched: 1 });
       assert.ok(w.tabsUpdated.some((u) => u.props?.url === url), `${platform} opens its desktop deep link`);
     }
-    eq(hostCalls, [], 'the helper is never asked to launch Claude Code or Codex');
+    eq(hostCalls, [], 'single-session Claude Code or Codex never calls the helper');
+    const rMultiHosted = await dispatch(
+      w.chrome.runtime.onMessage.listeners,
+      {
+        target: 'background',
+        action: 'launchApp',
+        platform: 'claude-code',
+        folder: '',
+        batchUrl: 'claude://code/new?q=BATCH2',
+        sessions: [
+          { subject: 'S1', prompt: 'P1', url: 'claude://code/new?q=S1' },
+          { subject: 'S2', prompt: 'P2', url: 'claude://code/new?q=S2' },
+        ],
+      },
+      GMAIL_SENDER,
+      w.log,
+    );
+    eq(rMultiHosted, { ok: true, via: 'deeplink', launched: 2 });
+    eq(hostCalls, [{ action: 'openUrls', urls: ['claude://code/new?q=S1', 'claude://code/new?q=S2'] }], 'multi-session uses openUrls, never Terminal launch');
+    hostCalls.length = 0;
     const rHostAgy = await dispatch(
       w.chrome.runtime.onMessage.listeners,
-      { target: 'background', action: 'launchApp', platform: 'antigravity', folder: '/tmp', sessions: [{ subject: 'S', prompt: 'P' }] },
+      { target: 'background', action: 'launchApp', platform: 'antigravity', folder: '/tmp', sessions: Array.from({ length: 50 }, () => ({ subject: 'S', prompt: 'P' })) },
       GMAIL_SENDER,
       w.log,
     );
     eq(rHostAgy, { ok: true, via: 'host', launched: 1 });
-    eq(hostCalls.map((c) => c.agent), ['antigravity'], 'Antigravity still uses the helper');
+    eq(hostCalls.map((c) => c.agent), ['antigravity'], 'Antigravity still uses the helper up to 50 sessions');
     delete w.chrome.runtime.sendNativeMessage;
     w.chrome.permissions.contains = async () => false;
 
@@ -1831,7 +1865,7 @@ describe('background: moving 1.4.0\'s own instructions (1.5.0)', () => {
 
     const rOverCap = await dispatch(
       w.chrome.runtime.onMessage.listeners,
-      { target: 'background', action: 'launchApp', platform: 'antigravity', folder: '', sessions: Array.from({ length: 26 }, () => ({ subject: 'S', prompt: 'P' })) },
+      { target: 'background', action: 'launchApp', platform: 'antigravity', folder: '', sessions: Array.from({ length: 51 }, () => ({ subject: 'S', prompt: 'P' })) },
       GMAIL_SENDER,
       w.log,
     );

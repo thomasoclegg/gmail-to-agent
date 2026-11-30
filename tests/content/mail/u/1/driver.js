@@ -623,6 +623,31 @@
       const texts = toastTexts(marks.toast);
       check(`toast shows "Reading the thread..." first, then "${webToast('Claude')}"`, texts[0] === 'Reading the thread...' && texts.includes(webToast('Claude')), JSON.stringify(texts));
       check('the page itself opens no window or tab', M.opens.length === 0);
+      // Attachment chips outside .a3s are listed under Date:, while spoofed span.aV3 inside .a3s is ignored.
+      const lastItem = [...document.querySelectorAll('div[role="list"] > div[role="listitem"]')].filter((el) => visible(el) && !el.parentElement.closest('.a3s')).at(-1);
+      const chipBar = document.createElement('div');
+      for (const fname of ['invoice-255.pdf', 'packing-list.xlsx', 'invoice-255.pdf']) {
+        const s = document.createElement('span');
+        s.className = 'aV3';
+        s.textContent = fname;
+        chipBar.append(s);
+      }
+      const spoofChip = document.createElement('span');
+      spoofChip.className = 'aV3';
+      spoofChip.textContent = 'spoofed-inside-body.exe';
+      lastItem.querySelector('div.a3s').append(spoofChip);
+      lastItem.append(chipBar);
+      try {
+        rightClick(visibleBody());
+        await sleepD(50);
+        const marksAtt = { calls: M.calls.length };
+        chromeMenu('copy');
+        const attMsg = await until(() => sent(marksAtt.calls)[0], 5000);
+        check('attachment filenames outside .a3s are deduplicated under Date:, and span.aV3 inside .a3s is excluded from Attachments:', attMsg?.prompt?.includes('Date: Wed, 4 Nov 2026, 10:30\nAttachments: invoice-255.pdf, packing-list.xlsx\n') && !attMsg.prompt.includes('Attachments: invoice-255.pdf, packing-list.xlsx, spoofed'), attMsg?.prompt?.slice(-300));
+      } finally {
+        chipBar.remove();
+        spoofChip.remove();
+      }
     });
 
     await scenario('4', 'Caps: a 10,000-character body is cut to 6,000 + [truncated]; the thread block is capped at 30,000 + [truncated]', async (check) => {
@@ -1845,8 +1870,8 @@
       check('ticked rows that are not visible do not count: single labels', JSON.stringify(labelsOf(menu)) === JSON.stringify(SINGLE), JSON.stringify(labelsOf(menu).slice(0, 2)));
       row('P2').style.display = '';
       row('P3').style.display = '';
-      menu = await bulkMenu(keysN(1, 30), 'N05');
-      check('30 ticked: labels say 25 (what will be sent)', JSON.stringify(labelsOf(menu)) === JSON.stringify(bulkLabels(25)), JSON.stringify(labelsOf(menu).slice(0, 2)));
+      menu = await bulkMenu(keysN(1, 55), 'N05');
+      check('55 ticked: labels say 50 (what will be sent)', JSON.stringify(labelsOf(menu)) === JSON.stringify(bulkLabels(50)), JSON.stringify(labelsOf(menu).slice(0, 2)));
       await setSettings({ targets: ['codex', 'gemini'] });
       menu = await bulkMenu(['P1', 'P2', 'P4'], 'P4');
       check('only the targets chosen in settings, with N', JSON.stringify(labelsOf(menu)) === JSON.stringify(['Open 3 in Codex', 'Ask Gemini about 3 emails']), JSON.stringify(labelsOf(menu)));
@@ -1883,61 +1908,59 @@
       await setSettings({ folder: '' });
     });
 
-    await scenario('22', 'Bulk desktop caps: first 25 of 30 in list order with a toast; 300-character subjects cut to 80; under 14,336 even with a huge mailbox, and refused with a note past it', async (check) => {
-      for (const [agent, label] of [['claude-code', 'Open 25 in Claude Code'], ['codex', 'Open 25 in Codex']]) {
+    await scenario('22', 'Bulk desktop caps: first 50 of 55 in list order with a toast; 300-character subjects cut to 80; under 14,336 even with a huge mailbox, and refused with a note past it', async (check) => {
+      for (const [agent, label] of [['claude-code', 'Open 50 in Claude Code'], ['codex', 'Open 50 in Codex']]) {
         const marks = { l: M.launches.length, toast: toasts.length };
-        await bulkMenu(keysN(1, 30), 'N30');
+        await bulkMenu(keysN(1, 55), 'N55');
         clickOurItem(label);
         await sleepD(200);
         const p = decodePrompt(M.launches.slice(marks.l)[0]?.href) || '';
         const lines = p.split('\n').filter((x) => /^\d+\. /.test(x));
-        check(`${agent}: 25 thread lines, N01..N25 in order (N26..N30 left out)`, lines.length === 25 && keysN(1, 25).every((k, i) => lines[i].startsWith(`${i + 1}. `) && lines[i].includes(P(k).id)) && !keysN(26, 30).some((k) => p.includes(P(k).id)), `${lines.length} lines`);
-        check(`${agent}: toast "Using the first 25 of 30 selected."`, toastTexts(marks.toast).includes('Using the first 25 of 30 selected.'), JSON.stringify(toastTexts(marks.toast)));
-        check(`${agent}: prompt equals the oracle and is under 14,336 characters`, p === expectBulkDesktop(agent, keysN(1, 25)) && p.length <= 14336, `${p.length} chars; ${diff(p, expectBulkDesktop(agent, keysN(1, 25)))}`);
+        check(`${agent}: 50 thread lines, N01..N50 in order (N51..N55 left out)`, lines.length === 50 && keysN(1, 50).every((k, i) => lines[i].startsWith(`${i + 1}. `) && lines[i].includes(P(k).id)) && !keysN(51, 55).some((k) => p.includes(P(k).id)), `${lines.length} lines`);
+        check(`${agent}: toast "Using the first 50 of 55 selected."`, toastTexts(marks.toast).includes('Using the first 50 of 55 selected.'), JSON.stringify(toastTexts(marks.toast)));
+        check(`${agent}: prompt equals the oracle and is under 14,336 characters`, p === expectBulkDesktop(agent, keysN(1, 50)) && p.length <= 14336, `${p.length} chars; ${diff(p, expectBulkDesktop(agent, keysN(1, 50)))}`);
         await sleepD(6500); // let the toast hide, so the next identical one shows as new
         if (agent === 'claude-code') {
           const subs = lines.map((x) => x.replace(/^\d+\. /, '').split(' | Thread ID')[0]);
-          check('each 300-character subject is cut to at most 80 on a word boundary', subs.every((x, i) => x.length <= 80 && x.length > 40 && P(keysN(1, 25)[i]).subject.replace(/^N\d\d Re: /, '').length > 0 && oracleSubject(P(keysN(1, 25)[i]).subject) === x), subs[0]);
+          check('each 300-character subject is cut to at most 80 on a word boundary', subs.every((x, i) => x.length <= 80 && x.length > 40 && P(keysN(1, 50)[i]).subject.replace(/^N\d\d Re: /, '').length > 0 && oracleSubject(P(keysN(1, 50)[i]).subject) === x), subs[0]);
         }
       }
       // The longest real address (254 characters) with the built-in task: every subject whole at 80, within the cap.
       const savedTitle = document.title;
       const longest = `${'m'.repeat(242)}@example.com`;
       document.title = `Inbox (4) - ${longest} - ${ACCOUNT} Mail`;
-      for (const [agent, label] of [['claude-code', 'Open 25 in Claude Code'], ['codex', 'Open 25 in Codex']]) {
+      for (const [agent, label] of [['claude-code', 'Open 50 in Claude Code'], ['codex', 'Open 50 in Codex']]) {
         const marks = { l: M.launches.length };
-        await bulkMenu(keysN(1, 30), 'N01');
+        await bulkMenu(keysN(1, 55), 'N01');
         clickOurItem(label);
         await sleepD(200);
         const p = decodePrompt(M.launches.slice(marks.l)[0]?.href) || '';
-        const want = expectBulkDesktop(agent, keysN(1, 25)).replace(`Mailbox: ${MAILBOX}`, `Mailbox: ${longest}`);
-        check(`${agent}, 25 threads, the built-in task and a 254-character mailbox (the longest real address): the oracle${agent === 'claude-code' ? ', every subject whole at 80' : ''}, ${p.length} characters, under 14,336`, longest.length === 254 && p === want && p.length <= 14336, `${p.length}; ${diff(p, want)}`);
+        const want = expectBulkDesktop(agent, keysN(1, 50)).replace(`Mailbox: ${MAILBOX}`, `Mailbox: ${longest}`);
+        check(`${agent}, 50 threads, the built-in task and a 254-character mailbox (the longest real address): the oracle${agent === 'claude-code' ? ', every subject whole at 80' : ''}, ${p.length} characters, under 14,336`, longest.length === 254 && p === want && p.length <= 14336, `${p.length}; ${diff(p, want)}`);
         await sleepD(6500);
       }
-      // A huge mailbox in the tab title: subjects shorten further so the prompt still fits. 1.4.0 (intended change):
-      // the resolve-first task, with its step for tasks that cannot be finished now, is longer, so 7,000 characters
-      // (no real address passes 254) forces the subjects below 60 and keeps some of each.
-      document.title = `Inbox (4) - ${'m'.repeat(7000)}@example.com - ${ACCOUNT} Mail`;
+      // A huge mailbox in the tab title: subjects shorten further so the prompt still fits.
+      document.title = `Inbox (4) - ${'m'.repeat(3000)}@example.com - ${ACCOUNT} Mail`;
       const marks = { l: M.launches.length };
-      await bulkMenu(keysN(1, 30), 'N01');
-      clickOurItem('Open 25 in Claude Code');
+      await bulkMenu(keysN(1, 55), 'N01');
+      clickOurItem('Open 50 in Claude Code');
       await sleepD(200);
       const p = decodePrompt(M.launches.slice(marks.l)[0]?.href) || '';
       const lines = p.split('\n').filter((x) => /^\d+\. /.test(x));
       const subs = lines.map((x) => x.replace(/^\d+\. /, '').split('Thread ID')[0].replace(/ \| $/, ''));
-      check('huge mailbox: prompt at most 14,336 characters, all 25 IDs kept, subjects shortened below 60 but kept, the approval sentence last', p.length <= 14336 && lines.length === 25 && keysN(1, 25).every((k) => p.includes(P(k).id)) && subs.every((x) => x.length < 60 && x.length > 0) && p.endsWith(APPROVAL_LINE), `${p.length} chars; subjects ${Math.min(...subs.map((x) => x.length))} to ${Math.max(...subs.map((x) => x.length))}`);
+      check('huge mailbox: prompt at most 14,336 characters, all 50 IDs kept, subjects shortened below 60 but kept, the approval sentence last', p.length <= 14336 && lines.length === 50 && keysN(1, 50).every((k) => p.includes(P(k).id)) && subs.every((x) => x.length < 60 && x.length > 0) && p.endsWith(APPROVAL_LINE), `${p.length} chars; subjects ${Math.min(...subs.map((x) => x.length))} to ${Math.max(...subs.map((x) => x.length))}`);
       await sleepD(6500);
       // 1.4.0: a prompt still over the cap with no subjects is never sent, since the apps would cut its end, the approval
       // sentence. Nothing opens and a note says so, for a batch (both agents) and for one thread.
       document.title = `Inbox (4) - ${'m'.repeat(14000)}@example.com - ${ACCOUNT} Mail`;
       const TOO_LONG = 'The prompt would be too long for the app, so nothing was opened. Tick fewer emails, or use Report a problem on the settings page.';
-      for (const [agent, label] of [['claude-code', 'Open 25 in Claude Code'], ['codex', 'Open 25 in Codex']]) {
+      for (const [agent, label] of [['claude-code', 'Open 50 in Claude Code'], ['codex', 'Open 50 in Codex']]) {
         const m2 = { l: M.launches.length, toast: toasts.length };
-        await bulkMenu(keysN(1, 30), 'N01');
+        await bulkMenu(keysN(1, 55), 'N01');
         clickOurItem(label);
         await sleepD(200);
         const seen = toastTexts(m2.toast);
-        check(`${agent}, 25 threads and a 14,012-character mailbox: refused, nothing opened, the note says so (and not the cap note over it)`, M.launches.length === m2.l && seen.at(-1) === TOO_LONG && !seen.includes('Using the first 25 of 30 selected.'), JSON.stringify(seen));
+        check(`${agent}, 50 threads and a 14,012-character mailbox: refused, nothing opened, the note says so (and not the cap note over it)`, M.launches.length === m2.l && seen.at(-1) === TOO_LONG && !seen.includes('Using the first 50 of 55 selected.'), JSON.stringify(seen));
         await sleepD(9000);
       }
       G.clearSelection();
@@ -1976,7 +1999,7 @@
       const base = new URL('.', location.href).href;
       const wantUrls = keys.map((k) => `${base}?ik=a1b2c3d4e5&view=pt&search=all&th=${P(k).id}`);
       check("one print-view fetch per thread, in order, from the tab's own mailbox path (<path>?ik=..&view=pt&search=all&th=<hex>), credentials same-origin, redirects refused", JSON.stringify(f.map((x) => x.url)) === JSON.stringify(wantUrls) && f.every((x) => x.credentials === 'same-origin' && x.redirect === 'error'), JSON.stringify(f.map((x) => [x.url.slice(-60), x.credentials, x.redirect])));
-      check('at most 4 in flight (4 reached)', M.maxInFlight === 4, M.maxInFlight);
+      check('at most 6 in flight (5 reached for 5 threads)', M.maxInFlight === 5, M.maxInFlight);
       const p4 = f.find((x) => x.url.endsWith(P('P4').id));
       // Under virtual time the abort can land a little after 15,000 ms; under 16,000 still proves the 15 s timeout.
       check('the thread that never answers is aborted after 15 s', p4?.aborted && p4.abortedAt - p4.t >= 15000 && p4.abortedAt - p4.t < 16000, p4 && `${p4.abortedAt - p4.t} ms`);
@@ -2049,35 +2072,35 @@
       check('no window.open or deep link from the page', M.opens.length === 0);
     });
 
-    // The batch is shared fairly, so all 25 threads fit;
+    // The batch is shared fairly, so all 50 threads fit;
     // each cut thread keeps a quarter from its start and the rest from its end. No thread is left out at these sizes.
-    await scenario('25', 'Bulk caps: first 25 of 30 fetched; the 60,000 batch shared fairly (at most 6,000 a thread), so all 25 fit, each cut thread keeping its start and its newest text; cap and progress toasts', async (check) => {
+    await scenario('25', 'Bulk caps: first 50 of 55 fetched; the 100,000 batch shared fairly (at most 6,000 a thread), so all 50 fit, each cut thread keeping its start and its newest text; cap and progress toasts', async (check) => {
       M.ik = 'a1b2c3d4e5';
-      const r = await bulkRun(keysN(1, 30), 'N02', 'Ask ChatGPT about 25 emails');
+      const r = await bulkRun(keysN(1, 55), 'N02', 'Ask ChatGPT about 50 emails');
       const f = M.fetches.slice(r.marks.fetches);
-      check('25 fetches, N01..N25 in order (N26..N30 never read), at most 4 at once', f.length === 25 && keysN(1, 25).every((k, i) => f[i].url.endsWith(P(k).id)) && M.maxInFlight === 4, `${f.length} fetches, max ${M.maxInFlight}`);
+      check('50 fetches, N01..N50 in order (N51..N55 never read), at most 6 at once', f.length === 50 && keysN(1, 50).every((k, i) => f[i].url.endsWith(P(k).id)) && M.maxInFlight === 6, `${f.length} fetches, max ${M.maxInFlight}`);
       const p = r.prompt;
-      const blocksPart = p.slice(p.indexOf('<<<EMAIL THREAD 1 of 25'), p.lastIndexOf('>>>') + 3);
-      check('blocks together are at most 60,000 characters (and close to it)', blocksPart.length <= 60000 && blocksPart.length > 59000, blocksPart.length);
+      const blocksPart = p.slice(p.indexOf('<<<EMAIL THREAD 1 of 50'), p.lastIndexOf('>>>') + 3);
+      check('blocks together are at most 100,000 characters (and close to it)', blocksPart.length <= 100000 && blocksPart.length > 98000, blocksPart.length);
       const opens = p.split('\n').filter((x) => x.startsWith('<<<EMAIL THREAD'));
-      check('all 25 blocks, numbered 1..25 "of 25", in order; no "Left out for space" line', opens.length === 25 && opens.every((x, i) => x === `<<<EMAIL THREAD ${i + 1} of 25`) && !p.includes('Left out for space'), `${opens.length} blocks`);
+      check('all 50 blocks, numbered 1..50 "of 50", in order; no "Left out for space" line', opens.length === 50 && opens.every((x, i) => x === `<<<EMAIL THREAD ${i + 1} of 50`) && !p.includes('Left out for space'), `${opens.length} blocks`);
       // Independent oracle: every thread is longer than its share, so each gets an equal share of the room the blocks leave.
-      const keys = keysN(1, 25);
+      const keys = keysN(1, 50);
       // The subject as the row shows it (one line, trimmed), as rowThread reads it.
       const heads = keys.map((k) => `Subject: ${P(k).subject.replace(/\s+/g, ' ').trim()}\nGmail link: ${link(P(k).id)}\n`);
       const texts = keys.map((k) => printViewText(P(k).subject, P(k).messages));
-      const frames = heads.reduce((sum, h, i) => sum + block(i + 1, 25, h).length, 0) + 2 * 24;
-      const share = Math.floor((60000 - frames) / 25);
+      const frames = heads.reduce((sum, h, i) => sum + block(i + 1, 50, h).length, 0) + 2 * 49;
+      const share = Math.floor((100000 - frames) / 50);
       check(`each thread is longer than its share (${share}), and the share is between 1,500 and 6,000`, texts.every((x) => x.length > share) && share >= 1500 && share <= 6000, share);
-      const want = [BULK_CHAT_INTRO(25), '', `Mailbox: ${MAILBOX}`, 'Note: these are the first 25 of the 30 emails I selected.', '', keys.map((k, i) => block(i + 1, 25, heads[i] + oracleCapThread(texts[i], share))).join('\n\n')].join('\n');
+      const want = [BULK_CHAT_INTRO(50), '', `Mailbox: ${MAILBOX}`, 'Note: these are the first 50 of the 55 emails I selected.', '', keys.map((k, i) => block(i + 1, 50, heads[i] + oracleCapThread(texts[i], share))).join('\n\n')].join('\n');
       check('prompt equals the oracle exactly (fair share, head and tail)', p === want, diff(p, want));
       check('every thread keeps its sender line, the middle marker and the end of its newest text', keys.every((k, i) => {
-        const b = p.slice(p.indexOf(`<<<EMAIL THREAD ${i + 1} of 25`), p.indexOf(`EMAIL THREAD ${i + 1}>>>`));
+        const b = p.slice(p.indexOf(`<<<EMAIL THREAD ${i + 1} of 50`), p.indexOf(`EMAIL THREAD ${i + 1}>>>`));
         return b.includes(`\nSender ${i + 1} <s${i + 1}@bulk.test>`) && b.includes('[truncated: the middle of this thread is left out]') && b.includes(texts[i].slice(-200));
       }));
       const toastsSeen = toastTexts(r.marks.toast);
-      check('first toast says the cap and the progress', toastsSeen[0] === 'Using the first 25 of 30 selected. Reading 1 of 25 emails...', toastsSeen[0]);
-      check('final toast names the cap and the 25 copied', toastsSeen.at(-1) === `Using the first 25 of 30 selected. Copied 25 emails. Opening ChatGPT: press ${EXPECT_PASTE}, then Enter.`, toastsSeen.at(-1));
+      check('first toast says the cap and the progress', toastsSeen[0] === 'Using the first 50 of 55 selected. Reading 1 of 50 emails...', toastsSeen[0]);
+      check('final toast names the cap and the 50 copied', toastsSeen.at(-1) === `Using the first 50 of 55 selected. Copied 50 emails. Opening ChatGPT: press ${EXPECT_PASTE}, then Enter.`, toastsSeen.at(-1));
       check('ChatGPT hand-off', r.msg?.platform === 'chatgpt');
     });
 
@@ -2264,7 +2287,7 @@
       return { msg, marks, labels, prompt: msg?.prompt || '' };
     }
 
-    await scenario('50', "Gmail's toolbar button with ticked rows: Send N to AI (25 at most); its menu has the bulk labels; a pick hands over the ticked rows as the row menu does", async (check) => {
+    await scenario('50', "Gmail's toolbar button with ticked rows: Send N to AI (50 at most); its menu has the bulk labels; a pick hands over the ticked rows as the row menu does", async (check) => {
       await setSettings({ targets: ALL, folder: '' });
       G.clearSelection();
       closeGmailMenu();
@@ -2274,9 +2297,9 @@
       await sleepD(300);
       check('two ticked: "Send 2 to AI"', visibleTb()[0]?.textContent === 'Send 2 to AI');
       G.clearSelection();
-      G.select(keysN(1, 30));
+      G.select(keysN(1, 55));
       await sleepD(300);
-      check('30 ticked: "Send 25 to AI" (what will go)', visibleTb()[0]?.textContent === 'Send 25 to AI', visibleTb()[0]?.textContent);
+      check('55 ticked: "Send 50 to AI" (what will go)', visibleTb()[0]?.textContent === 'Send 50 to AI', visibleTb()[0]?.textContent);
       G.clearSelection();
       G.select(['P1', 'P5']);
       await sleepD(300);
@@ -2314,29 +2337,29 @@
       }
     });
 
-    await scenario('53', 'Triage unread caps at 25 with the cap note in the toast and the prompt (first 25 of the unread on this page of the list, in list order)', async (check) => {
-      keysN(1, 30).forEach((k) => row(k).classList.add('zE'));
+    await scenario('53', 'Triage unread caps at 50 with the cap note in the toast and the prompt (first 50 of the unread on this page of the list, in list order)', async (check) => {
+      keysN(1, 55).forEach((k) => row(k).classList.add('zE'));
       try {
-        const r = await toolbarRun('Ask ChatGPT about 25 emails');
+        const r = await toolbarRun('Ask ChatGPT about 50 emails');
         const f = M.fetches.slice(r.marks.fetches);
-        check('25 print views, N01..N25 (the first unread in list order)', f.length === 25 && keysN(1, 25).every((k, i) => f[i].url.endsWith(P(k).id)), f.length);
+        check('50 print views, N01..N50 (the first unread in list order)', f.length === 50 && keysN(1, 50).every((k, i) => f[i].url.endsWith(P(k).id)), f.length);
         const seen = toastTexts(r.marks.toast);
-        check('first toast "Using the first 25 of 33 unread. Reading 1 of 25 emails..."', seen[0] === 'Using the first 25 of 33 unread. Reading 1 of 25 emails...', seen[0]);
-        check('final toast names the cap', seen.at(-1) === `Using the first 25 of 33 unread. Copied 25 emails. Opening ChatGPT: press ${EXPECT_PASTE}, then Enter.`, seen.at(-1));
-        check('the prompt is the triage prompt with the cap note under the mailbox', r.prompt.startsWith(`${TRIAGE_CHAT_INTRO(25)}\n\nMailbox: ${MAILBOX}\nNote: these are the first 25 of the 33 unread emails in this view.\n\n<<<EMAIL THREAD 1 of 25`), r.prompt.slice(0, 80));
+        check('first toast "Using the first 50 of 58 unread. Reading 1 of 50 emails..."', seen[0] === 'Using the first 50 of 58 unread. Reading 1 of 50 emails...', seen[0]);
+        check('final toast names the cap', seen.at(-1) === `Using the first 50 of 58 unread. Copied 50 emails. Opening ChatGPT: press ${EXPECT_PASTE}, then Enter.`, seen.at(-1));
+        check('the prompt is the triage prompt with the cap note under the mailbox', r.prompt.startsWith(`${TRIAGE_CHAT_INTRO(50)}\n\nMailbox: ${MAILBOX}\nNote: these are the first 50 of the 58 unread emails in this view.\n\n<<<EMAIL THREAD 1 of 50`), r.prompt.slice(0, 80));
         await sleepD(9000);
-        const d = await toolbarRun('Open 25 in Codex');
+        const d = await toolbarRun('Open 50 in Codex');
         const p = decodePrompt(M.launches.slice(d.marks.l)[0]?.href) || '';
-        check('Codex: 25 thread lines and the toast "Using the first 25 of 33 unread."', p.split('\n').filter((x) => /^\d+\. Thread ID/.test(x)).length === 25 && toastTexts(d.marks.toast).includes('Using the first 25 of 33 unread.'), JSON.stringify(toastTexts(d.marks.toast)));
+        check('Codex: 50 thread lines and the toast "Using the first 50 of 58 unread."', p.split('\n').filter((x) => /^\d+\. Thread ID/.test(x)).length === 50 && toastTexts(d.marks.toast).includes('Using the first 50 of 58 unread.'), JSON.stringify(toastTexts(d.marks.toast)));
         await sleepD(6500);
-        // The longest built-in desktop prompt for Triage unread (1.4.0: the hand-off sentence included): 25 threads with
+        // The longest built-in desktop prompt for Triage unread (1.4.0: the hand-off sentence included): 50 threads with
         // every subject whole at 80, within the apps' limit.
-        const c = await toolbarRun('Open 25 in Claude Code');
+        const c = await toolbarRun('Open 50 in Claude Code');
         const pc = decodePrompt(M.launches.slice(c.marks.l)[0]?.href) || '';
-        const wantC = expectTriageDesktop('claude-code', keysN(1, 25));
-        check(`Claude Code: exactly the triage oracle for 25, every subject whole at 80, ${pc.length} characters, under 14,336`, pc === wantC && pc.length <= 14336, `${pc.length}; ${diff(pc, wantC)}`);
+        const wantC = expectTriageDesktop('claude-code', keysN(1, 50));
+        check(`Claude Code: exactly the triage oracle for 50, every subject whole at 80, ${pc.length} characters, under 14,336`, pc === wantC && pc.length <= 14336, `${pc.length}; ${diff(pc, wantC)}`);
       } finally {
-        keysN(1, 30).forEach((k) => row(k).classList.remove('zE'));
+        keysN(1, 55).forEach((k) => row(k).classList.remove('zE'));
       }
       await sleepD(6500);
     });
@@ -2418,34 +2441,34 @@
       check('the web prompts hold nothing of the desktop instructions', !r.prompt.includes(OWN_B));
       await sleepD(6500); // let the toasts hide
 
-      // PROMPT_CAP at 25 threads (BULK_CAP) with the most text allowed.
+      // PROMPT_CAP at 50 threads (BULK_CAP) with the most text allowed.
       const MOST = 'Check every fact first. '.repeat(200).slice(0, 4000).trimEnd();
       await setSettings({ desktopInstructions: `${MOST} ${'z'.repeat(50)}` });
       for (const agent of ['claude-code', 'codex']) {
         const marks = { l: M.launches.length };
-        await bulkMenu(keysN(1, 30), 'N30');
-        clickOurItem(agent === 'claude-code' ? 'Open 25 in Claude Code' : 'Open 25 in Codex');
+        await bulkMenu(keysN(1, 55), 'N55');
+        clickOurItem(agent === 'claude-code' ? 'Open 50 in Claude Code' : 'Open 50 in Codex');
         await sleepD(200);
         const p = decodePrompt(M.launches.slice(marks.l)[0]?.href) || '';
         const own = `${MOST} ${'z'.repeat(50)}`.slice(0, 4000).trimEnd();
-        const want = expectBulkDesktop(agent, keysN(1, 25), { own });
-        check(`${agent}, 25 threads, 4,000 characters of your own text: the oracle (every subject whole at 80 for Claude Code), ${want.length} characters, under 14,336`, p === want && p.length <= 14336 && own.length === 4000, `${p.length}; ${diff(p, want)}`);
+        const want = expectBulkDesktop(agent, keysN(1, 50), { own });
+        check(`${agent}, 50 threads, 4,000 characters of your own text: the oracle (every subject whole at 80 for Claude Code), ${want.length} characters, under 14,336`, p === want && p.length <= 14336 && own.length === 4000, `${p.length}; ${diff(p, want)}`);
         await sleepD(6500);
       }
       // A mailbox name thousands of characters long: the subjects shorten, then go, before anything else.
       const savedTitle = document.title;
-      document.title = `Inbox (4) - ${'m'.repeat(6000)}@example.com - ${ACCOUNT} Mail`;
+      document.title = `Inbox (4) - ${'m'.repeat(2000)}@example.com - ${ACCOUNT} Mail`;
       try {
         for (const agent of ['claude-code', 'codex']) {
           const marks = { l: M.launches.length };
-          await bulkMenu(keysN(1, 30), 'N01');
-          clickOurItem(agent === 'claude-code' ? 'Open 25 in Claude Code' : 'Open 25 in Codex');
+          await bulkMenu(keysN(1, 55), 'N01');
+          clickOurItem(agent === 'claude-code' ? 'Open 50 in Claude Code' : 'Open 50 in Codex');
           await sleepD(200);
           const p = decodePrompt(M.launches.slice(marks.l)[0]?.href) || '';
           const lines = p.split('\n').filter((x) => /^\d+\. /.test(x));
           const subs = lines.map((x) => x.replace(/^\d+\. /, '').split('Thread ID')[0].replace(/ \| $/, ''));
-          check(`${agent}, 25 threads, 4,000 characters of your own text and a 6,012-character mailbox: under 14,336, all 25 IDs and links, your text whole, the approval sentence last${agent === 'claude-code' ? ', subjects shortened below 60' : ''}`,
-            p.length <= 14336 && lines.length === 25 && keysN(1, 25).every((k) => p.includes(`Thread ID: ${P(k).id} | ${link(P(k).id)}`)) && p.includes(MOST) && p.endsWith(APPROVAL_LINE) && (agent === 'codex' ? subs.every((x) => !x) : subs.every((x) => x.length < 60)),
+          check(`${agent}, 50 threads, 4,000 characters of your own text and a 2,012-character mailbox: under 14,336, all 50 IDs and links, your text whole, the approval sentence last${agent === 'claude-code' ? ', subjects shortened below 60' : ''}`,
+            p.length <= 14336 && lines.length === 50 && keysN(1, 50).every((k) => p.includes(`Thread ID: ${P(k).id} | ${link(P(k).id)}`)) && p.includes(MOST) && p.endsWith(APPROVAL_LINE) && (agent === 'codex' ? subs.every((x) => !x) : subs.every((x) => x.length < 60)),
             `${p.length} chars; longest subject ${Math.max(...subs.map((x) => x.length))}`);
           await sleepD(6500);
         }
@@ -2598,16 +2621,16 @@
         check(`${style}, web, two unread rows ticked: the style's ask with "Do not mark anything as read." before the web approval sentence`, tu.startsWith(`${STYLE_WN[style](2, true)}\n\nMailbox: `), tu.slice(0, 300));
       }
 
-      // 25 threads under every style, and a saved prompt at the cap for both groups: within 14,336, every subject whole.
+      // 50 threads under every style, and a saved prompt at the cap for both groups: within 14,336, every subject whole.
       const MOST = 'Check every fact first. '.repeat(200).slice(0, 4000).trimEnd();
       await setSettings({ savedPrompt3: { name: 'Long', desktop: MOST, web: MOST } });
-      const t25 = keysN(1, 25).map((k) => ({ id: P(k).id, subject: P(k).subject }));
+      const t50 = keysN(1, 50).map((k) => ({ id: P(k).id, subject: P(k).subject }));
       for (const style of ['resolve', 'quick', 'drafts', 'saved3']) {
         for (const agent of ['claude-code', 'codex']) {
-          const p = decodePrompt(bulkDesktopUrl(targetById(agent), t25, false, 'ticked', planOf(style)) || '') || '';
-          const own = style === 'resolve' ? '' : style === 'saved3' ? MOST : STYLE_DN[style](25);
-          const want = expectBulkDesktop(agent, keysN(1, 25), { own });
-          check(`${style}, ${agent}, 25 threads: the oracle${agent === 'claude-code' ? ' with every subject whole' : ''}, ${want.length} characters, within 14,336`, p === want && p.length <= 14336, `${p.length}; ${diff(p, want)}`);
+          const p = decodePrompt(bulkDesktopUrl(targetById(agent), t50, false, 'ticked', planOf(style)) || '') || '';
+          const own = style === 'resolve' ? '' : style === 'saved3' ? MOST : STYLE_DN[style](50);
+          const want = expectBulkDesktop(agent, keysN(1, 50), { own });
+          check(`${style}, ${agent}, 50 threads: the oracle${agent === 'claude-code' ? ' with every subject whole' : ''}, ${want.length} characters, within 14,336`, p === want && p.length <= 14336, `${p.length}; ${diff(p, want)}`);
         }
       }
       // Over the cap even with no subjects: refused with the note, never cut, under every style.
@@ -2619,10 +2642,10 @@
         await sleepD(600);
         const m3 = { toast: toasts.length };
         const refused = ['quick', 'drafts', 'saved3'].flatMap((style) =>
-          ['claude-code', 'codex'].flatMap((agent) => [bulkDesktopUrl(targetById(agent), t25, false, 'ticked', planOf(style)), desktopUrl(targetById(agent), t25[0], planOf(style))]),
+          ['claude-code', 'codex'].flatMap((agent) => [bulkDesktopUrl(targetById(agent), t50, false, 'ticked', planOf(style)), desktopUrl(targetById(agent), t50[0], planOf(style))]),
         );
         await sleepD(200);
-        check('a 14,012-character mailbox: every style refuses (null), one thread or 25, with the note', refused.length === 12 && refused.every((x) => x === null) && toastTexts(m3.toast).at(-1) === TOO_LONG_X, `${JSON.stringify(refused.map((x) => x && x.length))} ${JSON.stringify(toastTexts(m3.toast))}`);
+        check('a 14,012-character mailbox: every style refuses (null), one thread or 50, with the note', refused.length === 12 && refused.every((x) => x === null) && toastTexts(m3.toast).at(-1) === TOO_LONG_X, `${JSON.stringify(refused.map((x) => x && x.length))} ${JSON.stringify(toastTexts(m3.toast))}`);
       } finally {
         document.title = savedTitle;
       }
@@ -2699,16 +2722,25 @@
       await setSettings({ promptStyle: null, savedPrompt1: null, savedPrompt2: null, savedPrompt3: null });
     });
 
-    await scenario('63', 'v1.6.0 separate multi-thread sessions & Antigravity / Gemini CLI: 2 to 5 ticked emails open separate named sessions in desktop agents and web AIs; Antigravity and Gemini CLI launch via launchApp', async (check) => {
+    await scenario('63', 'v1.6.0 & v1.7.0 separate multi-thread sessions, Antigravity Mac batching, mailbox fallback & attachment chips', async (check) => {
       M.ik = 'a1b2c3d4e5';
       await setSettings({ targets: ALL, folder: '/Users/me/Work', bulkMode: 'separate' });
-      // 1. Separate desktop sessions in Claude Code, Antigravity & Gemini CLI (each named after its email subject).
-      for (const [agent, label] of [['claude-code', 'Open 2 in Claude Code'], ['antigravity', 'Open 2 in Antigravity'], ['gemini-cli', 'Open 2 in Gemini CLI']]) {
+      // 1. Separate desktop sessions in Claude Code & Gemini CLI (each named after its email subject), while macOS Antigravity sends one deduplicated Batch prompt.
+      for (const [agent, label] of [['claude-code', 'Open 2 in Claude Code'], ['gemini-cli', 'Open 2 in Gemini CLI']]) {
         const marks = { calls: M.calls.length };
         await bulkMenu(['P1', 'P2'], 'P1');
         clickOurItem(label);
         const msg = await until(() => sentOf(marks.calls, 'launchApp')[0], 5000);
         check(`${agent} separate: launchApp called with 2 sessions, each starting with its own Email subject`, msg?.platform === agent && msg?.sessions?.length === 2 && msg.sessions[0].prompt.startsWith(`Email subject: ${oracleSubject(P('P1').subject)}\n\n`) && msg.sessions[1].prompt.startsWith(`Email subject: ${oracleSubject(P('P2').subject)}\n\n`), JSON.stringify(msg?.sessions?.map((s) => s.subject)));
+      }
+      {
+        const marks = { calls: M.calls.length };
+        await bulkMenu(['P1', 'P2'], 'P1');
+        clickOurItem('Open 2 in Antigravity');
+        const msg = await until(() => sentOf(marks.calls, 'launchApp')[0], 5000);
+        const expectCount = IS_MAC ? 1 : 2;
+        const expectPrefix = IS_MAC ? 'Batch: 2 emails\n\n' : `Email subject: ${oracleSubject(P('P1').subject)}\n\n`;
+        check('antigravity multi-email: one deduplicated Batch prompt on macOS desktop, separate sessions elsewhere', msg?.platform === 'antigravity' && msg?.sessions?.length === expectCount && msg.sessions[0].prompt.startsWith(expectPrefix), JSON.stringify(msg?.sessions?.map((s) => s.subject)));
       }
       // 2. Separate web sessions in ChatGPT & Claude (handoffSeparate with 2 isolated single-email prompts).
       for (const [webId, label] of [['chatgpt', 'Ask ChatGPT about 2 emails'], ['claude', 'Ask Claude about 2 emails']]) {
@@ -2726,6 +2758,30 @@
       clickOurItem('Open in Antigravity');
       const aMsg = await until(() => sentOf(marksA.calls, 'launchApp')[0], 5000);
       check('single-row Antigravity: launchApp called with Email subject on line 1 and working folder', aMsg?.platform === 'antigravity' && aMsg?.folder === '/Users/me/Work' && aMsg?.sessions?.length === 1 && aMsg.sessions[0].prompt.startsWith(`Email subject: ${oracleSubject(P('P1').subject)}\n\n`), JSON.stringify(aMsg));
+      // 4. Mailbox banner fallback when document.title lacks the address, ignoring spoofed aria-label inside .a3s or [role="main"].
+      const savedTitle = document.title;
+      const banner = document.createElement('header');
+      const acctBtn = document.createElement('a');
+      acctBtn.setAttribute('aria-label', 'Google Account: Ops Team (ops@veryplants.test)');
+      banner.append(acctBtn);
+      const mainSpoof = document.createElement('div');
+      mainSpoof.setAttribute('role', 'main');
+      const spoofLink = document.createElement('a');
+      spoofLink.setAttribute('aria-label', 'Google Account: spoof@evil.test');
+      mainSpoof.append(spoofLink);
+      document.body.prepend(banner, mainSpoof);
+      document.title = 'Search results - Gmail';
+      try {
+        const marksM = { calls: M.calls.length };
+        await openRowMenu('P1');
+        clickOurItem('Open in Antigravity');
+        const mMsg = await until(() => sentOf(marksM.calls, 'launchApp')[0], 5000);
+        check('mailboxName fallback reads header account badge and ignores [role="main"] spoof', mMsg?.sessions?.[0]?.prompt?.includes('Mailbox: ops@veryplants.test\n') && !mMsg.sessions[0].prompt.includes('spoof@evil.test'), mMsg?.sessions?.[0]?.prompt?.slice(0, 400));
+      } finally {
+        document.title = savedTitle;
+        banner.remove();
+        mainSpoof.remove();
+      }
       await setSettings({ bulkMode: 'batch', folder: '' });
     });
 
