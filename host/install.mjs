@@ -11,16 +11,35 @@ import { fileURLToPath } from 'node:url';
 const HOST_NAME = 'com.openinaiagent.host';
 const STORE_EXT_ID = 'edkjbbalbddogimodiepllbkpglcihjk';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const HOST_SCRIPT = path.join(HERE, 'open-in-ai-agent-host.mjs');
+const SRC_HOST_SCRIPT = path.join(HERE, 'open-in-ai-agent-host.mjs');
 const IS_WIN = process.platform === 'win32';
-const WRAPPER = path.join(HERE, IS_WIN ? 'run-host.cmd' : 'run-host.sh');
 const shQuote = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 
 const args = process.argv.slice(2);
 const extraIds = [];
+let forceInPlace = false;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--extension-id' && args[i + 1]) extraIds.push(args[++i]);
+  else if (args[i] === '--in-place') forceInPlace = true;
 }
+
+// Public users often unzip into ~/Downloads and later delete that folder. Unless running inside a git checkout
+// (or with --in-place), copy the host script into a permanent user application-data directory first.
+function resolveInstallDir() {
+  if (forceInPlace || fs.existsSync(path.join(HERE, '..', '.git'))) return HERE;
+  const home = os.homedir();
+  if (IS_WIN) return path.join(process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'OpenInAIAgent');
+  if (process.platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'OpenInAIAgent');
+  return path.join(process.env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'open-in-ai-agent');
+}
+
+const INSTALL_DIR = resolveInstallDir();
+fs.mkdirSync(INSTALL_DIR, { recursive: true });
+const HOST_SCRIPT = path.join(INSTALL_DIR, 'open-in-ai-agent-host.mjs');
+if (path.resolve(SRC_HOST_SCRIPT) !== path.resolve(HOST_SCRIPT)) {
+  fs.copyFileSync(SRC_HOST_SCRIPT, HOST_SCRIPT);
+}
+const WRAPPER = path.join(INSTALL_DIR, IS_WIN ? 'run-host.cmd' : 'run-host.sh');
 
 function browserRoots() {
   const home = os.homedir();
@@ -49,6 +68,7 @@ function browserRoots() {
     path.join(home, '.config/chromium'),
     path.join(home, '.config/BraveSoftware/Brave-Browser'),
     path.join(home, '.config/microsoft-edge'),
+    path.join(home, '.config/vivaldi'),
   ];
 }
 
@@ -145,6 +165,7 @@ const dirs =
         path.join(home, '.config/chromium/NativeMessagingHosts'),
         path.join(home, '.config/BraveSoftware/Brave-Browser/NativeMessagingHosts'),
         path.join(home, '.config/microsoft-edge/NativeMessagingHosts'),
+        path.join(home, '.config/vivaldi/NativeMessagingHosts'),
       ];
 
 let written = 0;

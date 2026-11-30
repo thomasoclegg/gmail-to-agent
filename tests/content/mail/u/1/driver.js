@@ -1283,11 +1283,20 @@
       G.clearSelection();
       await sleepD(100);
       let r = ask({ action: 'state' });
-      check('state with nothing open or ticked', JSON.stringify(r.replies) === '[{"ok":true,"ticked":0,"total":0,"thread":false}]', JSON.stringify(r.replies));
+      const inboxUnread = document.querySelectorAll('tr.zA.zE').length;
+      const expectInboxState = inboxUnread
+        ? { ok: true, ticked: 0, total: 0, thread: false, unread: Math.min(inboxUnread, 50), unreadTotal: inboxUnread }
+        : { ok: true, ticked: 0, total: 0, thread: false };
+      check('state with nothing open or ticked (includes unread count when unread rows exist)', JSON.stringify(r.replies) === JSON.stringify([expectInboxState]), JSON.stringify(r.replies));
       let marks = { toast: toasts.length, calls: M.calls.length, l: M.launches.length };
       r = ask({ action: 'run', platform: 'claude', current: true });
       await sleepD(50);
-      check(`nothing open or ticked: reply {}, error note "${NOTHING}", nothing sent`, JSON.stringify(r.replies) === '[{}]' && shownToasts(marks.toast).at(-1)?.text === NOTHING && shownToasts(marks.toast).at(-1)?.tone === 'error' && !sent(marks.calls).length, JSON.stringify(toastTexts(marks.toast)));
+      check(`nothing open or ticked without triage flag: reply {}, error note "${NOTHING}", nothing sent`, JSON.stringify(r.replies) === '[{}]' && shownToasts(marks.toast).at(-1)?.text === NOTHING && shownToasts(marks.toast).at(-1)?.tone === 'error' && !sent(marks.calls).length, JSON.stringify(toastTexts(marks.toast)));
+      if (inboxUnread > 0) {
+        const tr = ask({ action: 'run', platform: 'claude-code', current: true, triage: true, note: 'Prioritize customer billing' });
+        const tp = decodePrompt(tr.replies[0]?.url) || '';
+        check('popup triage + quick note: builds Inbox triage prompt with Additional instruction and approval footer intact', tp.startsWith(`Inbox triage: ${Math.min(inboxUnread, 50)} unread emails\n`) && tp.includes('Additional instruction from me for this send: Prioritize customer billing\n') && tp.endsWith(APPROVAL), tp.slice(0, 200));
+      }
       G.select(['A', 'B']);
       await sleepD(50);
       r = ask({ action: 'state' });
@@ -2762,7 +2771,7 @@
       const savedTitle = document.title;
       const banner = document.createElement('header');
       const acctBtn = document.createElement('a');
-      acctBtn.setAttribute('aria-label', 'Google Account: Ops Team (ops@veryplants.test)');
+      acctBtn.setAttribute('aria-label', 'Google Account: Alex Rivera (alex@example.org)');
       banner.append(acctBtn);
       const mainSpoof = document.createElement('div');
       mainSpoof.setAttribute('role', 'main');
@@ -2776,7 +2785,7 @@
         await openRowMenu('P1');
         clickOurItem('Open in Antigravity');
         const mMsg = await until(() => sentOf(marksM.calls, 'launchApp')[0], 5000);
-        check('mailboxName fallback reads header account badge and ignores [role="main"] spoof', mMsg?.sessions?.[0]?.prompt?.includes('Mailbox: ops@veryplants.test\n') && !mMsg.sessions[0].prompt.includes('spoof@evil.test'), mMsg?.sessions?.[0]?.prompt?.slice(0, 400));
+        check('mailboxName fallback reads header account badge and ignores [role="main"] spoof', mMsg?.sessions?.[0]?.prompt?.includes('Mailbox: alex@example.org\n') && !mMsg.sessions[0].prompt.includes('spoof@evil.test'), mMsg?.sessions?.[0]?.prompt?.slice(0, 400));
       } finally {
         document.title = savedTitle;
         banner.remove();

@@ -223,8 +223,14 @@ function openInTerminal(posixCommand) {
   if (process.platform === 'linux') {
     for (const [term, args] of [
       ['x-terminal-emulator', ['-e', '/bin/sh', '-c', posixCommand]],
+      ['ptyxis', ['--', '/bin/sh', '-c', posixCommand]],
+      ['kgx', ['--', '/bin/sh', '-c', posixCommand]],
       ['gnome-terminal', ['--', '/bin/sh', '-c', posixCommand]],
       ['konsole', ['-e', '/bin/sh', '-c', posixCommand]],
+      ['xfce4-terminal', ['-x', '/bin/sh', '-c', posixCommand]],
+      ['kitty', ['/bin/sh', '-c', posixCommand]],
+      ['alacritty', ['-e', '/bin/sh', '-c', posixCommand]],
+      ['wezterm', ['start', '--', '/bin/sh', '-c', posixCommand]],
       ['xterm', ['-e', '/bin/sh', '-c', posixCommand]],
     ]) {
       if (findBinary([term], false)) {

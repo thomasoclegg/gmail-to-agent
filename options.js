@@ -91,18 +91,20 @@ function element(tag, className, text) {
 }
 const span = (className, text) => element('span', className, text);
 
-// "Cmd+V" becomes keycaps (the "+" stays in the text for screen readers); so does "Enter".
+// "Cmd+V" or "Cmd+Shift+O" becomes keycaps (each "+" stays in the text for screen readers); so does "Enter".
 function keycap(text) {
   if (text === 'Enter') return element('kbd', '', text);
-  const [mod, key] = text.split('+');
   const combo = element('kbd', 'combo');
-  combo.append(element('kbd', '', mod), span('plus', '+'), element('kbd', '', key));
+  text.split('+').forEach((part, i) => {
+    if (i) combo.append(span('plus', '+'));
+    combo.append(element('kbd', '', part));
+  });
   return combo;
 }
 
 // A keycap stays on one line with the word before it and the punctuation after it.
 function keyGroup(part) {
-  const [, before, key, after] = part.match(/^(.*?)\b((?:Cmd|Ctrl)\+V|Enter)\b(.*)$/);
+  const [, before, key, after] = part.match(/^(.*?)\b((?:Cmd|Ctrl)\+(?:Shift\+O|V)|Enter)\b(.*)$/);
   const group = span('nw');
   group.append(before, keycap(key), after);
   return group;
@@ -110,7 +112,7 @@ function keyGroup(part) {
 
 function withKeys(text) {
   return text
-    .split(/((?:\S+ )?\b(?:(?:Cmd|Ctrl)\+V|Enter)\b\S*)/)
+    .split(/((?:\S+ )?\b(?:(?:Cmd|Ctrl)\+(?:Shift\+O|V)|Enter)\b\S*)/)
     .map((part, i) => (i % 2 ? keyGroup(part) : document.createTextNode(part)))
     .filter((node) => node.textContent);
 }
@@ -1032,13 +1034,20 @@ async function refreshHelperStatus() {
     return;
   }
   const winOs = /win/i.test(navigator.userAgentData?.platform || navigator.platform || '');
-  if ($('helper-cmd')) $('helper-cmd').textContent = winOs ? 'node host\\install.mjs' : 'node host/install.mjs';
+  const cmdText = winOs ? 'node host\\install.mjs' : 'node host/install.mjs';
+  if ($('helper-cmd')) $('helper-cmd').textContent = cmdText;
   if ($('helper-hint') && winOs) {
+    const dl = element('a', '', 'companion helper');
+    dl.href = 'https://github.com/thomasoclegg/gmail-to-agent/archive/refs/heads/main.zip';
+    dl.target = '_blank';
+    dl.rel = 'noopener';
     $('helper-hint').textContent = '';
     $('helper-hint').append(
-      'Run ',
-      element('code', '', 'node host\\install.mjs'),
-      ' once in PowerShell from the downloaded repository folder, then click below. Windows needs no extra Accessibility toggle.',
+      'Download the ',
+      dl,
+      ', unzip it and run ',
+      element('code', '', cmdText),
+      ' once in PowerShell, then click below. Windows needs no extra Accessibility toggle.',
     );
   }
   const res = await Promise.resolve(chrome.runtime.sendMessage?.({ target: 'background', action: 'pingHost' })).catch(() => null);
@@ -1047,7 +1056,7 @@ async function refreshHelperStatus() {
     return;
   }
   if (!res?.ok) {
-    $('helper-status').textContent = 'Browser permission granted. Run node host/install.mjs in Terminal to finish connecting.';
+    $('helper-status').textContent = `Browser permission granted. Run ${cmdText} in ${winOs ? 'PowerShell' : 'Terminal'} to finish connecting.`;
     return;
   }
   const found = Object.entries(res.agents || {})

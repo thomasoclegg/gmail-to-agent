@@ -1469,6 +1469,15 @@ await scenario('P03 toolbar list with ticked emails: the count in the line and t
   await openPopup({ targets: ['claude'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 0, total: 0, thread: false } } } });
   p = await popupState();
   check(p.context === 'Open an email or tick some in Gmail, then pick an AI.' && !p.buttons[0].disabled, 'nothing open or ticked: says so; the pick still goes (the note in Gmail repeats it)', p);
+  await openPopup({ targets: ['claude', 'codex'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 0, total: 0, thread: false, unread: 6, unreadTotal: 6 } } } });
+  p = await popupState();
+  check(p.context === 'For the 6 unread emails in this view.' && same(p.buttons.map((b) => b.label), ['Open 6 in Codex', 'Ask Claude about 6 emails']) && (await evaluate(`document.getElementById('style-pick').hidden && !document.getElementById('note-pick').hidden`)), 'unread inbox triage: context, bulk labels, style picker hidden (triage keeps built-in sort), note field shown', p);
+  await click(`document.querySelectorAll('.ai')[1]`);
+  await sleep(80);
+  p = await popupState();
+  check(same(p.run, [{ target: 'background', action: 'run', platform: 'claude', tabId: 7, triage: true }]) && p.closed === 1, 'clicking AI in unread triage sends triage: true and closes', p.run);
+  await openPopup({ targets: ['claude'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 0, total: 0, thread: false, unread: 50, unreadTotal: 58 } } } });
+  check((await popupState()).context === 'For the first 50 of the 58 unread emails in this view.', '58 unread: capped at 50 in context line');
 });
 
 await scenario('P04 a pick from the toolbar list: one message to background.js with the AI and the tab, then the list closes; arrow keys move between the AIs', async (check) => {
@@ -1590,12 +1599,14 @@ await scenario('P09 toolbar list (1.5.0): a compact "Style for this send" picker
   await click(`document.querySelector('.ai')`);
   await sleep(80);
   check(same((await popupState()).run, [{ target: 'background', action: 'run', platform: 'claude-code', tabId: 7, style: 'quick' }]), 'a pick left on the default: the default\'s id in the message', (await popupState()).run);
-  // A saved prompt, by the mouse.
+  // A saved prompt, by the mouse, plus an optional one-off note for this send.
   await openPopup(seed, env);
-  await evaluate(`(() => { const s = document.getElementById('style'); s.value = 'saved2'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await evaluate(`(() => { const n = document.getElementById('note'); n.value = 'Reply in Spanish'; const s = document.getElementById('style'); s.value = 'saved2'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await click(`document.querySelectorAll('.ai')[1]`);
   await sleep(80);
-  check(same((await popupState()).run, [{ target: 'background', action: 'run', platform: 'claude', tabId: 7, style: 'saved2' }]), 'a saved prompt picked: its style id goes with the pick', (await popupState()).run);
+  check(same((await popupState()).run, [{ target: 'background', action: 'run', platform: 'claude', tabId: 7, style: 'saved2', note: 'Reply in Spanish' }]), 'a saved prompt and a quick note picked: both go with the pick', (await popupState()).run);
+  await openPopup(seed, env);
+  check((await evaluate(`document.getElementById('note').value`)) === '', 'opened again: note field starts empty');
   // 1.4.0's own instructions show by their new name, and are the default until a style is chosen.
   await openPopup({ targets: ['claude'], webInstructions: 'Old web ask.' }, env);
   p = await picker();
@@ -1627,6 +1638,7 @@ await scenario('P07 toolbar list: fits 320 px in light and dark with the longest
       const txt = (label, sel) => { const el = document.querySelector(sel); return { label, ratio: ratio(parse(getComputedStyle(el).color), bgOf(el)) }; };
       const line = (label, sel) => { const el = document.querySelector(sel); return { label, ratio: ratio(parse(getComputedStyle(el).borderTopColor), bgOf(el.parentElement)), ui: true }; };
       return [txt('masthead', '.mast span'), txt('context line', '#context'), txt('AI label', '.ai .label'), txt('AI note', '.ai .note'), txt('Settings link', '#settings'), txt('shortcut line', '#last'), txt('keycap', '#last kbd'),
+        txt('note label', '#note-pick label'), txt('note input', '#note'), line('note input border', '#note'),
         txt('style picker label', '.style-pick label'), txt('style picker', '#style'), line('style picker border', '#style'),
         { label: 'focus ring', ratio: ratio(parse(getComputedStyle(document.documentElement).getPropertyValue('--rubric').trim().replace(/^#(..)(..)(..)$/, (m, r, g, b) => 'rgb(' + [r, g, b].map((h) => parseInt(h, 16)).join(',') + ')')), bgOf(document.body)), ui: true }]; })()`);
     for (const r of rows) check(r.ratio >= (r.ui ? 3 : 4.5), `${scheme}: ${r.label} ${r.ratio}:1`, r.ratio);

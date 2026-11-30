@@ -69,22 +69,26 @@ if (globalThis.vpaToastLoaded !== true) {
     return key;
   }
 
-  // "Cmd+V" shows as two keycaps; the "+" stays in the text for screen readers.
+  // "Cmd+V" or "Cmd+Shift+O" shows as keycaps; each "+" stays in the text for screen readers.
   function keys(text) {
     if (text === 'Enter') return keycap(text);
-    const [mod, key] = text.split('+');
-    const plus = document.createElement('span');
-    plus.textContent = '+';
-    Object.assign(plus.style, { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' });
     const combo = document.createElement('kbd');
     Object.assign(combo.style, { font: 'inherit', whiteSpace: 'nowrap' });
-    combo.append(keycap(mod), plus, keycap(key));
+    text.split('+').forEach((part, i) => {
+      if (i) {
+        const plus = document.createElement('span');
+        plus.textContent = '+';
+        Object.assign(plus.style, { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' });
+        combo.append(plus);
+      }
+      combo.append(keycap(part));
+    });
     return combo;
   }
 
   // A keycap stays on one line with the word before it and the punctuation after it.
   function keyGroup(part) {
-    const [, before, key, after] = part.match(/^(.*?)\b((?:Cmd|Ctrl)\+V|Enter)\b(.*)$/);
+    const [, before, key, after] = part.match(/^(.*?)\b((?:Cmd|Ctrl)\+(?:Shift\+O|V)|Enter)\b(.*)$/);
     const group = document.createElement('span');
     group.style.whiteSpace = 'nowrap';
     group.append(before, keys(key), after);
@@ -94,7 +98,7 @@ if (globalThis.vpaToastLoaded !== true) {
   // The message as text, with key names as keycaps. Never parsed as HTML.
   function messageNodes(text) {
     return text
-      .split(/((?:\S+ )?\b(?:(?:Cmd|Ctrl)\+V|Enter)\b\S*)/)
+      .split(/((?:\S+ )?\b(?:(?:Cmd|Ctrl)\+(?:Shift\+O|V)|Enter)\b\S*)/)
       .map((part, i) => (i % 2 ? keyGroup(part) : document.createTextNode(part)))
       .filter((node) => node.textContent);
   }

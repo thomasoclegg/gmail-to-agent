@@ -20,7 +20,7 @@ const CONTEXTS = ['page', 'frame', 'selection', 'link', 'editable', 'image'];
 const SELECTION = 'selection:';
 const SELECTION_SEPARATOR = 'selection-separator';
 // Web AIs open after this pause, so the paste hint shows in Gmail first.
-const OPEN_DELAY = 1200;
+const OPEN_DELAY = 250;
 const AUTOFILL_DELAY = 250;
 // Gmail's session key (ik) is a short token; anything else is ignored.
 const IK_PATTERN = /^[\w-]{4,32}$/;
@@ -464,10 +464,10 @@ async function sendSelection(target, text, tab, cut = 0, inGmail = false) {
     const focused = (await hasNativeHostPermission()) ? await callNativeHost({ action: 'focusApp', agent: 'antigravity', prompt }) : null;
     if (focused?.mode === 'filledAntigravity') return note(tab, 'Opened in Antigravity: review, then press Enter.');
     if (focused?.mode === 'needsAccessibility') {
-      return note(tab, `${copied} Allow Google Chrome once in macOS Accessibility settings so Antigravity auto-pastes into a new chat.`);
+      return note(tab, `${copied} Allow your browser once in macOS Accessibility settings so Antigravity auto-pastes into a new chat.`);
     }
-    if (focused?.ok) return note(tab, `${copied} In Antigravity: press Cmd+Shift+O for a new chat, then ${PASTE_KEYS} and Enter.`);
-    return note(tab, `${copied} Switch to Antigravity, press Cmd+Shift+O, then ${PASTE_KEYS} and Enter.`);
+    if (focused?.ok) return note(tab, `${copied} In Antigravity: press ${NEW_CHAT_KEYS} for a new chat, then ${PASTE_KEYS} and Enter.`);
+    return note(tab, `${copied} Switch to Antigravity, press ${NEW_CHAT_KEYS}, then ${PASTE_KEYS} and Enter.`);
   }
   if (target.kind === 'copy' || target.id === 'gemini-cli') {
     const dest = target.kind === 'copy' ? 'any AI' : target.name;
@@ -737,12 +737,15 @@ const tabFor = (tabId) => (Number.isInteger(tabId) ? chrome.tabs.get(tabId).catc
 // for this pick, or, on another site, on the text selected there (opening the list grants activeTab for that tab),
 // which keeps its built-in prompt. The reply comes first, so the list can close; the pick runs on here.
 const PAGE_ACTIONS = {
-  async run({ platform, tabId, style, bulkMode }) {
+  async run({ platform, tabId, style, bulkMode, triage, note }) {
     const tab = await tabFor(tabId);
     if (!tab?.url?.startsWith(GMAIL) || !targetById(platform)) throw new Error('Not a Gmail tab');
+    const cleanNote = typeof note === 'string' ? ownInstructions(note, 300) : '';
     const extra = {
       ...(style !== undefined ? { style: String(style).slice(0, 20) } : {}),
       ...(bulkMode !== undefined ? { bulkMode: String(bulkMode).slice(0, 20) } : {}),
+      ...(triage === true ? { triage: true } : {}),
+      ...(cleanNote ? { note: cleanNote } : {}),
     };
     runInTab(tab, { target: 'content', action: 'run', platform, current: true, ...extra }).catch((e) => console.warn('Toolbar list:', e));
     return { ok: true };

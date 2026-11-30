@@ -3,11 +3,10 @@
 // options.js and popup.js.
 
 // Cmd+V on a Mac, Ctrl+V elsewhere; both when the platform is unknown.
-const PASTE_KEYS = (() => {
-  const p = globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.platform || '';
-  if (!p) return 'Cmd+V (Ctrl+V)';
-  return /mac/i.test(p) ? 'Cmd+V' : 'Ctrl+V';
-})();
+const PLATFORM_RAW = globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.platform || '';
+const IS_MAC = /mac/i.test(PLATFORM_RAW);
+const PASTE_KEYS = !PLATFORM_RAW ? 'Cmd+V (Ctrl+V)' : IS_MAC ? 'Cmd+V' : 'Ctrl+V';
+const NEW_CHAT_KEYS = IS_MAC ? 'Cmd+Shift+O' : 'Ctrl+Shift+O';
 
 // "https://www.perplexity.ai/" -> "perplexity.ai"
 const hostOf = (url) => url.replace(/^https:\/\/(?:www\.)?([^/]+).*$/, '$1');
@@ -142,7 +141,6 @@ const hasDonation = () => !!(DONATION.charity && DONATION.url);
 // on whatever is open or ticked, so when one of them was used last the shortcut opens the toolbar list instead.
 // On a Mac, Antigravity opens in the desktop app and waits for Enter, so the shortcut may use it. Null when there
 // is no AI to use; the toolbar list then asks.
-const IS_MAC = /mac/i.test(globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.platform || '');
 const autoStarts = (t) => t?.id === 'codex' || t?.id === 'gemini-cli' || (t?.id === 'antigravity' && !IS_MAC);
 function shortcutTarget(chosen, lastTarget) {
   const last = chosen.find((t) => t.id === lastTarget);

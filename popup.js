@@ -40,6 +40,8 @@ async function hasSelection(tab) {
   return res?.ok === true && res.selected === true;
 }
 
+const isTriage = (state) => !!state && !state.ticked && !state.total && !state.thread && state.unread > 0;
+
 // The line above the list: what a pick acts on, or why nothing can be picked here.
 function contextLine(onGmail, state, selected) {
   if (!onGmail) return selected ? { text: SELECTED } : { text: HINT, hint: true };
@@ -50,13 +52,24 @@ function contextLine(onGmail, state, selected) {
   }
   if (state.thread) return { text: 'For the email you have open.' };
   if (state.total === 1) return { text: 'For the email you ticked.' };
+  if (isTriage(state)) {
+    const total = state.unreadTotal || state.unread;
+    const n = total > state.unread ? `the first ${state.unread} of the ${total}` : state.unread === 1 ? 'the' : `the ${state.unread}`;
+    return { text: `For ${n} unread ${state.unread === 1 ? 'email' : 'emails'} in this view.` };
+  }
   return { text: 'Open an email or tick some in Gmail, then pick an AI.' };
 }
 
-// The same labels as Gmail's row menu: "Ask Claude", or "Ask Claude about 3 emails" with rows ticked; for
-// selected text, the browser menu's ("Ask Claude about the selected text").
+// The same labels as Gmail's row menu: "Ask Claude", or "Ask Claude about 3 emails" with rows ticked or unread triage;
+// for selected text, the browser menu's ("Ask Claude about the selected text").
 const label = (target, state, selected) =>
-  selected ? target.selectionMenu : state?.ticked >= 2 ? target.bulkMenu.replace('{n}', state.ticked) : target.menu;
+  selected
+    ? target.selectionMenu
+    : state?.ticked >= 2
+      ? target.bulkMenu.replace('{n}', state.ticked)
+      : isTriage(state)
+        ? target.bulkMenu.replace('{n}', state.unread)
+        : target.menu;
 const note = (target) => (target.kind === 'web' ? target.note : target.kind === 'app' ? 'desktop app' : 'clipboard');
 
 // The prompt style picker: the presets, then the saved prompts by name (promptSettings, in targets.js), in two
@@ -95,17 +108,27 @@ function showBulkModes(mode, show) {
   $('bulk-pick').hidden = !show;
 }
 
+function showNote(show) {
+  $('note').value = '';
+  $('note-pick').hidden = !show;
+}
+
 // The style for this pick, always sent while the picker shows, so what the list showed is what the AI gets: the
 // content script refuses one it no longer has rather than use another. When the multiple-emails picker was changed
-// for this send, its override goes too.
-const pickedStyle = () => ({
-  ...($('style-pick').hidden ? {} : { style: $('style').value }),
-  ...(!$('bulk-pick').hidden && $('bulk-mode').value !== defaultBulkMode ? { bulkMode: $('bulk-mode').value } : {}),
-});
+// for this send, or a one-off note was typed, or unread triage is active, that goes too.
+function pickedStyle(state) {
+  const cleanNote = !$('note-pick').hidden ? ownInstructions($('note').value, 300) : '';
+  return {
+    ...(isTriage(state) ? { triage: true } : {}),
+    ...($('style-pick').hidden ? {} : { style: $('style').value }),
+    ...(!$('bulk-pick').hidden && $('bulk-mode').value !== defaultBulkMode ? { bulkMode: $('bulk-mode').value } : {}),
+    ...(cleanNote ? { note: cleanNote } : {}),
+  };
+}
 
 // While a pick is under way the AIs do not take another; keyboard focus stays on the one picked.
 let busy = false;
-async function pick(target, tab, selected, button) {
+async function pick(target, state, tab, selected, button) {
   if (busy) return;
   busy = true;
   for (const b of document.querySelectorAll('.ai')) b.setAttribute('aria-disabled', 'true');
@@ -114,7 +137,7 @@ async function pick(target, tab, selected, button) {
   }
   const action = selected ? 'runSelection' : 'run';
   const res = await chrome.runtime
-    .sendMessage({ target: 'background', action, platform: target.id, tabId: tab.id, ...(selected ? {} : pickedStyle()) })
+    .sendMessage({ target: 'background', action, platform: target.id, tabId: tab.id, ...(selected ? {} : pickedStyle(state)) })
     .catch((e) => ({ ok: false, error: e?.message }));
   if (res?.ok) return window.close();
   $('context').textContent = selected ? RESELECT : RELOAD;
@@ -130,9 +153,15 @@ function aiButton(target, state, tab, enabled, selected) {
   button.dataset.id = target.id;
   button.disabled = !enabled;
   button.append(element('span', 'label', label(target, state, selected)), element('span', 'note', note(target)));
-  button.addEventListener('click', () => pick(target, tab, selected, button));
+  button.addEventListener('click', () => pick(target, state, tab, selected, button));
   return button;
 }
+
+$('note').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  document.querySelector('.ai:not(:disabled)')?.focus();
+});
 
 // The arrow keys move between the AIs, as in a menu; Tab still works.
 $('list').addEventListener('keydown', (e) => {
@@ -178,8 +207,10 @@ async function main() {
   $('context').classList.toggle('hint', !!line.hint);
   $('empty').hidden = chosen.length > 0;
   $('list').hidden = !chosen.length;
-  showStyles(promptSettings(stored), onGmail && !!state && chosen.length > 0);
-  showBulkModes(stored.bulkMode, onGmail && !!state && state.ticked >= 2 && state.ticked <= SEPARATE_CAP && chosen.length > 0);
+  const hasGmailTarget = onGmail && !!state && chosen.length > 0;
+  showNote(hasGmailTarget && !!(state.ticked > 0 || state.thread || state.unread > 0));
+  showStyles(promptSettings(stored), hasGmailTarget && !isTriage(state));
+  showBulkModes(stored.bulkMode, hasGmailTarget && state.ticked >= 2 && state.ticked <= SEPARATE_CAP);
   $('list').replaceChildren(
     ...chosen.map((t) => {
       const li = element('li');
