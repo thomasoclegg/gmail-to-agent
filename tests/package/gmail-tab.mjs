@@ -315,9 +315,9 @@ await withChrome('install', async (s) => {
     return typeof url === 'string' ? new URL(url).searchParams.get('prompt') || '' : '';
   };
   const ownPrompt = await codexPrompt('saved1');
-  step('install: the Codex link for the two ticked emails with saved prompt 1 picked for this send starts with its text and ends on the approval sentence; one Mailbox line', ownPrompt.startsWith(`${OWN_TEXT}\n\nMailbox: `) && /outside your working folder without my explicit approval; .*its risks\.$/.test(ownPrompt) && ownPrompt.split('Mailbox:').length === 2, ownPrompt.slice(0, 120));
+  step('install: the Codex link for the two ticked emails with saved prompt 1 picked for this send starts with the batch title and its text and ends on the approval sentence; one Mailbox line', ownPrompt.startsWith(`Batch: 2 emails\n\n${OWN_TEXT}\n\nMailbox: `) && /outside your working folder without my explicit approval; .*its risks\.$/.test(ownPrompt) && ownPrompt.split('Mailbox:').length === 2, ownPrompt.slice(0, 140));
   const defaultPrompt = await codexPrompt('');
-  step('install: the next pick with no style (the shortcut, or the list left on the default): the default, Resolve fully', defaultPrompt.startsWith('Work through these 2 Gmail threads as one batch.') && !defaultPrompt.includes(OWN_TEXT), defaultPrompt.slice(0, 120));
+  step('install: the next pick with no style (the shortcut, or the list left on the default): the default, Resolve fully', defaultPrompt.startsWith('Batch: 2 emails\n\nWork through these 2 Gmail threads as one batch.') && !defaultPrompt.includes(OWN_TEXT), defaultPrompt.slice(0, 140));
   await s.evalIn(`chrome.storage.sync.set({ bulkMode: 'separate' })`, undefined, settings);
   // Chrome's own per-item limit for one saved prompt, where the settings page's count (fitsSync) puts it: "<" takes six
   // bytes (Chromium's JSON writer escapes it), so 1,357 fit in { name: 'x', desktop, web: '' } and 1,358 do not.

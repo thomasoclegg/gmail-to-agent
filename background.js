@@ -543,7 +543,7 @@ async function copyText(text) {
 }
 
 // Fills a web AI's prompt box when the user has granted optional host access for that site.
-function fillComposerInPage(text, checkOnly = false) {
+function fillComposerInPage(text, checkOnly = false, tabTitle = '') {
   const selectors = [
     '#prompt-textarea',
     'div.ProseMirror[contenteditable="true"]',
@@ -557,7 +557,17 @@ function fillComposerInPage(text, checkOnly = false) {
   const linkMatch = text.match(/Gmail link:\s*(\S+)/);
   const probe = linkMatch ? linkMatch[1] : text.replace(/\s+/g, ' ').trim().slice(-40);
   const readVal = () => (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' ? el.value || '' : el.innerText || '').replace(/\s+/g, ' ').trim();
-  if (checkOnly) return !probe || readVal().includes(probe);
+  const applyTitle = () => {
+    if (tabTitle && !document.title.startsWith(`${tabTitle} - `)) {
+      const app = document.title.split(' - ').pop()?.trim() || document.title || 'AI';
+      document.title = `${tabTitle} - ${app}`;
+    }
+  };
+  if (checkOnly) {
+    const ok = !probe || readVal().includes(probe);
+    if (ok) applyTitle();
+    return ok;
+  }
   el.focus();
   if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
     const proto = el.tagName === 'INPUT' ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
@@ -565,24 +575,32 @@ function fillComposerInPage(text, checkOnly = false) {
     if (setter) setter.call(el, text);
     else el.value = text;
     el.dispatchEvent(new Event('input', { bubbles: true }));
-    return !probe || readVal().includes(probe);
+    const ok = !probe || readVal().includes(probe);
+    if (ok) applyTitle();
+    return ok;
   }
   try {
     const sel = window.getSelection?.();
     if (sel) sel.selectAllChildren(el);
-    if (document.execCommand?.('insertText', false, text) && (!probe || readVal().includes(probe))) return true;
+    if (document.execCommand?.('insertText', false, text) && (!probe || readVal().includes(probe))) {
+      applyTitle();
+      return true;
+    }
   } catch {}
   try {
     el.textContent = '';
     const dt = new DataTransfer();
     dt.setData('text/plain', text);
     el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
-    if (!probe || readVal().includes(probe)) return true;
+    if (!probe || readVal().includes(probe)) {
+      applyTitle();
+      return true;
+    }
   } catch {}
   return false;
 }
 
-async function openAndFillWebTab(openerTab, url, text, offset = 0) {
+async function openAndFillWebTab(openerTab, url, text, offset = 0, tabTitle = '') {
   const created = await openNextTo(openerTab, url, offset);
   if (!created?.id) return false;
   const tryFill = async (checkOnly) => {
@@ -590,7 +608,7 @@ async function openAndFillWebTab(openerTab, url, text, offset = 0) {
       const [res] = await chrome.scripting.executeScript({
         target: { tabId: created.id, frameIds: [0] },
         func: fillComposerInPage,
-        args: [text, checkOnly],
+        args: [text, checkOnly, tabTitle],
       });
       return res?.result === true;
     } catch {
@@ -615,7 +633,8 @@ async function handOff({ platform, prompt }, tab) {
   if (target.kind === 'web') {
     if (await hasAutoFillPermission(target.id)) {
       await pause(AUTOFILL_DELAY);
-      const filled = await openAndFillWebTab(tab, target.url, prompt);
+      const tabTitle = prompt.match(/^Email subject: (.+)$/m)?.[1]?.trim() || '';
+      const filled = await openAndFillWebTab(tab, target.url, prompt, 0, tabTitle);
       return filled ? { ok: true, autoFill: true } : { ok: true };
     }
     setTimeout(() => openNextTo(tab, target.url), OPEN_DELAY);
@@ -638,7 +657,7 @@ async function handOffSeparate({ platform, items, combinedPrompt }, tab) {
     await pause(AUTOFILL_DELAY);
     const failed = [];
     for (const [i, item] of clean.entries()) {
-      const ok = await openAndFillWebTab(tab, target.url, item.prompt, i);
+      const ok = await openAndFillWebTab(tab, target.url, item.prompt, i, String(item.subject || '').trim());
       if (!ok) failed.push(item.prompt);
     }
     if (failed.length === clean.length) {

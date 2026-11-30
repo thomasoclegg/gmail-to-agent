@@ -435,14 +435,14 @@ await withFirefox('install', async (s) => {
   const ownStored = await s.evalIn(settings, `chrome.storage.sync.get({ savedPrompt1: null, promptStyle: null }).then((x) => JSON.stringify(x))`);
   step('install: a saved prompt added, typed and made the default (its Make it the default button, which writes at once) on the settings page is saved in storage.sync as its own item, as the prompts use it (the Mailbox line left out)', canon(JSON.parse(ownStored)) === canon({ savedPrompt1: { name: 'Saved prompt 1', desktop: OWN_TEXT, web: '' }, promptStyle: 'saved1' }), ownStored);
   const codexPrompt = async (style) => {
-    const link = await s.evalIn(settings, `${GMAIL_TAB_ID}.then((tab) => chrome.tabs.sendMessage(tab.id, { target: 'content', action: 'run', platform: 'codex', current: true${style ? `, style: '${style}'` : ''} }, { frameId: 0 })).then((r) => JSON.stringify(r && r.url))`);
+    const link = await s.evalIn(settings, `${GMAIL_TAB_ID}.then((tab) => chrome.tabs.sendMessage(tab.id, { target: 'content', action: 'run', platform: 'codex', current: true, bulkMode: 'batch'${style ? `, style: '${style}'` : ''} }, { frameId: 0 })).then((r) => JSON.stringify(r && r.url))`);
     const url = JSON.parse(link || 'null');
     return typeof url === 'string' ? new URL(url).searchParams.get('prompt') || '' : '';
   };
   const ownPrompt = await codexPrompt('');
-  step('install: the Codex link for the two ticked emails starts with that text and ends on the approval sentence; one Mailbox line', ownPrompt.startsWith(`${OWN_TEXT}\n\nMailbox: `) && /outside your working folder without my explicit approval; .*its risks\.$/.test(ownPrompt) && ownPrompt.split('Mailbox:').length === 2, ownPrompt.slice(0, 120));
+  step('install: the Codex link for the two ticked emails starts with the batch title and that text and ends on the approval sentence; one Mailbox line', ownPrompt.startsWith(`Batch: 2 emails\n\n${OWN_TEXT}\n\nMailbox: `) && /outside your working folder without my explicit approval; .*its risks\.$/.test(ownPrompt) && ownPrompt.split('Mailbox:').length === 2, ownPrompt.slice(0, 140));
   const draftsPrompt = await codexPrompt('drafts');
-  step('install: Draft replies only picked for one send: its task in place of the saved prompt\'s, the same ending', draftsPrompt.startsWith('Draft a reply to each of these 2 Gmail threads that needs one, in your answer, in as few words as will do, putting any fact or decision you do not have in [brackets] rather than guessing it.') && /its risks\.$/.test(draftsPrompt), draftsPrompt.slice(0, 120));
+  step('install: Draft replies only picked for one send: its task in place of the saved prompt\'s, the same ending', draftsPrompt.startsWith('Batch: 2 emails\n\nDraft a reply to each of these 2 Gmail threads that needs one, in your answer, in as few words as will do, putting any fact or decision you do not have in [brackets] rather than guessing it.') && /its risks\.$/.test(draftsPrompt), draftsPrompt.slice(0, 140));
   await s.evalIn(settings, `chrome.storage.sync.remove(['savedPrompt1', 'promptStyle']).then(() => 1)`);
 
   // The toolbar list itself, in a tab of its own: the active tab is then the list, not Gmail, so it shows the hint.
