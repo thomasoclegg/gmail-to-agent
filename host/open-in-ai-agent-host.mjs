@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Optional local Native Messaging companion host for Open in AI Agent (v1.7.0).
+// Optional local Native Messaging companion host for Open in AI Agent (v1.7.1).
 // Zero external dependencies. Receives one JSON message on stdin (32-bit LE length prefix),
 // checks installed desktop/CLI agents or spawns requested agent sessions, and replies on stdout.
 
@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 const HOME = os.homedir();
 const IS_WIN = process.platform === 'win32';
 const MAX_SESSIONS = 50;

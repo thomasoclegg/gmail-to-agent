@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Open in AI Agent for Gmail",
   "short_name": "Open in AI Agent",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Right-click Gmail threads to open separate sessions in Claude, ChatGPT or your local coding agent, or triage unread mail.",
   "homepage_url": "https://openinaiagent.com/",
   "minimum_chrome_version": "116",

@@ -141,9 +141,11 @@
   const params = new URLSearchParams(location.search);
   const version = (params.get('v') || '').replace(/[^0-9a-z.-]/gi, '').slice(0, 24);
   const browser = (params.get('b') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 24);
-  const storeUrl = (browser === 'firefox' || browser === 'edge')
-    ? 'https://openinaiagent.com/#install'
-    : 'https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk';
+  const storeUrl = browser === 'firefox'
+    ? 'https://addons.mozilla.org/firefox/addon/open-in-ai-agent-for-gmail/'
+    : browser === 'edge'
+      ? 'https://openinaiagent.com/#install'
+      : 'https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk';
 
   for (const id of ['winback-link', 'reinstall-after', 'reinstall-bottom']) {
     const el = document.getElementById(id);

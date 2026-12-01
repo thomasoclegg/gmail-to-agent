@@ -35,7 +35,7 @@
   "applicationCategory": "BrowserApplication",
   "operatingSystem": "Windows, macOS, Linux, ChromeOS",
   "softwareRequirements": "Chrome 116 or later, Microsoft Edge, Firefox 140 or later, or another browser that installs Chrome Web Store extensions",
-  "softwareVersion": "1.7.0",
+  "softwareVersion": "1.7.1",
   "downloadUrl": "https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent.zip",
   "installUrl": "https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk",
   "license": "https://github.com/thomasoclegg/gmail-to-agent/blob/main/LICENSE",
@@ -51,7 +51,7 @@
       "name": "ChatGPT, Claude, Gemini and 7 more AIs in Gmail: right-click any email, or triage your inbox (free)",
       "description": "A 90-second walkthrough: pick the AIs you use, right-click an email to hand the thread to one, tick several emails to have them sorted into tasks, hand a thread to Claude Code or Codex, triage your unread emails from Gmail's toolbar, and use the toolbar list.",
       "thumbnailUrl": "https://i.ytimg.com/vi/5O1DDCq7sNY/maxresdefault.jpg",
-      "uploadDate": "2026-11-05",
+      "uploadDate": "2026-11-05T00:00:00Z",
       "duration": "PT1M30S",
       "embedUrl": "https://www.youtube.com/embed/5O1DDCq7sNY",
       "url": "https://www.youtube.com/watch?v=5O1DDCq7sNY"
@@ -61,7 +61,7 @@
       "name": "How to install Open in AI Agent for Gmail in Chrome (2 minutes, free)",
       "description": "How to install the extension from the download: unzip it, switch on Developer mode, Load unpacked, then pick your AIs.",
       "thumbnailUrl": "https://i.ytimg.com/vi/xGDSdIC2wjY/maxresdefault.jpg",
-      "uploadDate": "2026-11-05",
+      "uploadDate": "2026-11-05T00:00:00Z",
       "duration": "PT54S",
       "embedUrl": "https://www.youtube.com/embed/xGDSdIC2wjY",
       "url": "https://www.youtube.com/watch?v=xGDSdIC2wjY"
@@ -388,6 +388,20 @@
   .faq h3 { margin: 0; font: 600 17px/1.4 var(--sans); text-wrap: balance; }
   .faq p { margin: 0 0 14px; max-width: 38em; }
 
+  /* The updates signup: same 8-column measure and hairline rules, zero external scripts. */
+  #updates { padding-top: 112px; }
+  .up-box { grid-column: 1 / 9; padding-top: 22px; border-top: 1px solid var(--ink); }
+  .up-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 12px; max-width: 34em; }
+  .up-row input[type="email"] { flex: 1 1 220px; min-width: 0; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 3px;
+                                background: var(--paper); color: var(--ink); font: 400 16px/1.3 var(--sans); }
+  .up-row input[type="email"]:focus-visible, .up-row button:focus-visible { outline: 2px solid var(--rubric); outline-offset: 3px; }
+  .up-row button.btn { border: 0; cursor: pointer; font: 600 16px/1.25 var(--sans); padding: 12px 22px; background: var(--ink); color: var(--paper); border-radius: 3px; }
+  .up-row button.btn:hover { box-shadow: inset 0 -3px 0 var(--rubric); }
+  .up-row button.btn[disabled] { opacity: 0.6; cursor: default; box-shadow: none; }
+  .up-alt { margin: 14px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .up-status { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .up-status.err { color: var(--rubric); }
+
   /* The donation: the text in columns 1 to 8, what PayPal shows in the notes column. The button is PayPal's gold,
      drawn here (no logo, nothing loaded from PayPal), with near-black text on it in both themes (11.9 : 1). */
   #donate { padding-top: 112px; }
@@ -445,6 +459,7 @@
     .card { grid-column: 1 / -1; max-width: 34em; }
     #privacy { padding-top: 80px; }
     #install { padding-top: 96px; }
+    #updates { padding-top: 88px; }
     #donate { padding-top: 88px; }
     .give-aside { margin-top: 30px; max-width: 26em; }
     #faq { padding-top: 88px; }
@@ -559,7 +574,7 @@
     <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect class="ig" width="16" height="16" rx="3.25" fill="#15171a"/><rect x="1" y="4" width="10" height="7" rx="0.5" fill="#fafaf8"/><path class="ik" d="M1.9 4.9 6 8.5l4.1-3.6" fill="none" stroke="#15171a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="4" width="3" height="2" rx="0.35" fill="#fb3e36"/><rect x="12" y="7" width="3" height="2" rx="0.35" fill="#fafaf8"/><rect x="12" y="10" width="3" height="2" rx="0.35" fill="#fafaf8"/></svg>
     Open in AI Agent for Gmail
   </a>
-  <p><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="#donate">Donate</a><a href="#faq">Questions</a></p>
+  <p><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="#updates">Updates</a><a href="#donate">Donate</a><a href="#faq">Questions</a></p>
 </header>
 
 <main id="main">
@@ -570,7 +585,7 @@
     separate named sessions (or one batch), <a href="#triage">triage up to 50 unread emails</a> without marking them read, or send
     <a href="#selected">selected text</a> from any other webmail.</p>
   <aside class="get" aria-label="Get the extension">
-    <p class="ver">Version 1.7.0, November 2026</p>
+    <p class="ver">Version 1.7.1, December 2026</p>
     <a class="btn" id="download" href="https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk">Get it for Chrome</a>
     <p id="get-note">Free from the Chrome Web Store.</p>
     <p>100% local, MIT open source: no server, no account, no analytics, and built-in prompt-injection stripping.</p>
@@ -768,7 +783,7 @@
     <tbody>
       <tr data-family="chromium"><th scope="row">Chrome, Chromium, Brave, Opera, Vivaldi, Arc and Perplexity Comet</th><td class="store" data-store="chrome"><a href="https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk">Chrome Web Store</a></td><td><a href="https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent.zip">The zip</a>, loaded unpacked with the <a href="#steps-title">steps below</a></td></tr>
       <tr data-family="edge"><th scope="row">Microsoft Edge</th><td class="store" data-store="edge">Edge Add-ons <span class="soon">Coming soon</span></td><td>The same zip, loaded unpacked in <code>edge://extensions</code></td></tr>
-      <tr data-family="firefox"><th scope="row">Firefox 140 or later</th><td class="store" data-store="firefox">Firefox Add-ons <span class="soon">Coming soon</span></td><td><a href="https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent-firefox.zip">The Firefox zip</a>, as a temporary add-on that Firefox removes when it restarts</td></tr>
+      <tr data-family="firefox"><th scope="row">Firefox 140 or later</th><td class="store" data-store="firefox"><a href="https://addons.mozilla.org/firefox/addon/open-in-ai-agent-for-gmail/">Firefox Add-ons</a></td><td><a href="https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent-firefox.zip">The Firefox zip</a>, for temporary testing in <code>about:debugging</code></td></tr>
       <tr data-family="safari"><th scope="row">Safari</th><td class="store" data-store="safari">Planned</td><td id="safari-get">Not yet. A Safari version needs Apple's paid developer programme and Xcode.</td></tr>
     </tbody>
   </table>
@@ -836,6 +851,33 @@
       </ol>
     </div>
   </details>
+  <details class="t" id="whats-new">
+    <summary id="whats-new-title">What's new in 1.7</summary>
+    <ul class="t">
+      <li><b>Native child sessions on desktop:</b> Claude Desktop, ChatGPT Desktop (Codex) and Google Antigravity spin off separate child threads per task instead of cramming an inbox batch into one chat.</li>
+      <li><b>Scannable answers, zero prompt repetition:</b> AI replies use clean headings and one-line bullets with clickable Gmail thread links, without repeating prompt safety blocks at the end.</li>
+      <li><b>Accurate thread titles:</b> Codex and single-email web chats start with the cleaned email subject on line 1 so threads name themselves after the email.</li>
+      <li><b>50-email batches and popup triage:</b> Triage up to 50 unread emails at once from Gmail's toolbar or the browser icon, with an optional one-line instruction per send.</li>
+    </ul>
+    <p class="t small">Full version history and package checksums are on <a href="https://github.com/thomasoclegg/gmail-to-agent/releases">GitHub Releases</a>.</p>
+  </details>
+</section>
+
+<section class="sec page grid" id="updates" aria-labelledby="updates-title">
+  <h2 id="updates-title">Get major release notes by email.</h2>
+  <p class="intro">The extension collects no email address or analytics. Subscribe here if you want a plain-text note when a major version ships.</p>
+  <div class="up-box">
+    <form id="updates-form" novalidate>
+      <label class="vh" for="updates-email">Email address</label>
+      <div class="up-row">
+        <input type="email" id="updates-email" name="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
+        <button type="submit" class="btn" id="updates-btn">Subscribe</button>
+      </div>
+      <input type="text" id="updates-hp" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <p class="up-status" id="updates-status" role="status" hidden></p>
+    </form>
+    <p class="up-alt">Prefer RSS or GitHub? <a href="https://github.com/thomasoclegg/gmail-to-agent/releases">Watch releases on GitHub</a> &middot; <a href="https://github.com/thomasoclegg/gmail-to-agent/releases.atom">Atom feed</a>. Unsubscribe in one click at any time.</p>
+  </div>
 </section>
 
 <!-- The donation. Both PayPal buttons go to the charity's own PayPal donate page, with "AI Agent" in its purpose, and
@@ -914,7 +956,7 @@
   <div class="f1">
     <p class="name">Open in AI Agent for Gmail</p>
     <p>A personal project. MIT licence, so you can read the source before you install it.</p>
-    <p class="links"><a href="https://github.com/thomasoclegg/gmail-to-agent">Source on GitHub</a><a href="#privacy">Privacy</a><a href="https://github.com/thomasoclegg/gmail-to-agent/issues">Report a problem</a></p>
+    <p class="links"><a href="https://github.com/thomasoclegg/gmail-to-agent">Source on GitHub</a><a href="#updates">Release notes</a><a href="#privacy">Privacy</a><a href="https://github.com/thomasoclegg/gmail-to-agent/issues">Report a problem</a></p>
   </div>
   <div class="fd">
     <p>If it saves you time, please give something to Friends of Larnaca Cats. Donations go straight to them; I never see the money.</p>
@@ -967,9 +1009,15 @@
 var STORES = {
   chrome:  'https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk',
   edge:    '',  // Edge Add-ons, like https://microsoftedge.microsoft.com/addons/detail/<product ID>
-  firefox: '',  // Firefox Add-ons, like https://addons.mozilla.org/firefox/addon/<slug>/
+  firefox: 'https://addons.mozilla.org/firefox/addon/open-in-ai-agent-for-gmail/',
   safari:  ''   // Planned. The App Store address, once a Safari version exists.
 };
+
+/* Optional release-notes endpoints (#updates): paste a Buttondown embed-subscribe URL or the deployed
+   scripts/uninstall-sheet-webhook.gs Web App URL. While both are empty, submitting opens a pre-addressed
+   subscription email to quick.open.agent@gmail.com so no signup is ever dropped. */
+var BUTTONDOWN_URL = '';
+var SHEET_WEBHOOK_URL = '';
 
 /* The downloads on GitHub, as the release job in .github/workflows/ci.yml names them. The release that
    carries the Firefox zip has to be published before this page reaches main, or the Firefox link breaks. */
@@ -1254,6 +1302,80 @@ var FIREFOX_ZIP = 'https://github.com/thomasoclegg/gmail-to-agent/releases/lates
   watch(still);
   label();
   update();
+})();
+
+/* Opt-in release-notes signup (#updates): posts to Buttondown or the Google Sheet webhook when configured,
+   or opens a pre-filled subscription email to quick.open.agent@gmail.com when neither endpoint is set yet. */
+(function () {
+  var form = document.getElementById('updates-form');
+  var input = document.getElementById('updates-email');
+  var hp = document.getElementById('updates-hp');
+  var btn = document.getElementById('updates-btn');
+  var status = document.getElementById('updates-status');
+  if (!form || !input || !btn || !status) return;
+  function showStatus(msg, isErr) {
+    status.textContent = msg;
+    status.className = isErr ? 'up-status err' : 'up-status';
+    status.hidden = false;
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    status.hidden = true;
+    var email = String(input.value || '').trim();
+    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)) {
+      showStatus('Enter a valid email address.', true);
+      input.focus();
+      return;
+    }
+    if (hp && hp.value) {
+      showStatus('Subscribed. Thank you.', false);
+      input.value = '';
+      return;
+    }
+    if (BUTTONDOWN_URL) {
+      btn.disabled = true;
+      btn.textContent = 'Subscribing...';
+      fetch(BUTTONDOWN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'email=' + encodeURIComponent(email)
+      }).then(function (res) {
+        if (!res.ok) throw new Error('Failed');
+        input.value = '';
+        showStatus('Check your inbox to confirm your subscription.', false);
+      }).catch(function () {
+        showStatus('Could not subscribe right now. Please try again in a moment.', true);
+      }).finally(function () {
+        btn.disabled = false;
+        btn.textContent = 'Subscribe';
+      });
+      return;
+    }
+    if (SHEET_WEBHOOK_URL) {
+      btn.disabled = true;
+      btn.textContent = 'Subscribing...';
+      fetch(SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ kind: 'subscribe', email: email, source: 'openinaiagent.com', timestamp: new Date().toISOString() })
+      }).then(function (res) { return res.json().then(function (b) { return { ok: res.ok && b && b.ok !== false, already: b && b.already }; }); })
+        .then(function (r) {
+          if (!r.ok) throw new Error('Failed');
+          input.value = '';
+          showStatus(r.already ? 'You are already subscribed to release notes.' : 'Subscribed. You will receive major release notes by email.', false);
+        }).catch(function () {
+          showStatus('Could not subscribe right now. Please try again in a moment.', true);
+        }).finally(function () {
+          btn.disabled = false;
+          btn.textContent = 'Subscribe';
+        });
+      return;
+    }
+    var subj = encodeURIComponent('Subscribe to Open in AI Agent release notes');
+    var body = encodeURIComponent('Please send major release notes for Open in AI Agent for Gmail to: ' + email);
+    window.location.href = 'mailto:quick.open.agent@gmail.com?subject=' + subj + '&body=' + body;
+    showStatus('Opened your email app to confirm subscription (' + email + '). You can also watch releases on GitHub below.', false);
+  });
 })();
 </script>
 </body>

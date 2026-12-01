@@ -349,7 +349,7 @@ await scenario('B07 keyboard: Tab reaches tiles with a visible focus ring; Space
     order.push(await evaluate(`(() => { const a = document.activeElement; return a.querySelector?.('.name')?.textContent || a.id || a.textContent.trim().slice(0, 20); })()`));
     await press('Tab');
   }
-  check(order.slice(13, 24).join('|') === "Show the button in Gmail's toolbar|Open Gmail|style-resolve|add-prompt|bulk-mode-separate|Auto-fill prompt box in Claude, ChatGPT and Gemini|check-gmail|report|donate-link|Privacy|Help", "tab order: 13 tiles, the toolbar-button tile and Open Gmail (steps 1 to 4 together), then the prompts, bulk-mode, auto-fill, Check Gmail, Report a problem, Donate, Privacy, Help", order);
+  check(order.slice(13, 25).join('|') === "Show the button in Gmail's toolbar|Open Gmail|style-resolve|add-prompt|bulk-mode-separate|Auto-fill prompt box in Claude, ChatGPT and Gemini|check-gmail|report|donate-link|Privacy|Updates|Help", "tab order: 13 tiles, the toolbar-button tile and Open Gmail (steps 1 to 4 together), then the prompts, bulk-mode, auto-fill, Check Gmail, Report a problem, Donate, Privacy, Updates, Help", order);
   await click(tileSel('Gemini'));
   const mouseFocus = await evaluate(`getComputedStyle(document.activeElement).outlineStyle`);
   check(mouseFocus === 'none', 'no focus ring after a mouse click (focus-visible only)', mouseFocus);
@@ -491,14 +491,35 @@ await scenario('B23 #new notice for upgraders from 1.0: shown only with #new; na
   await open('real', {});
 });
 
-await scenario('B13 footer copy and links', async (check) => {
+await scenario('B13 footer copy and links, plus 1.7.1 update and review notices', async (check) => {
   const f = await evaluate(`({ text: document.querySelector('footer span').textContent,
     links: [...document.querySelectorAll('footer a')].map((a) => ({ t: a.textContent, href: a.getAttribute('href'), target: a.target, rel: a.rel })) })`);
   check(f.text === 'Runs on your computer. Nothing is sent to me.', 'footer line', f.text);
   check(same(f.links, [
     { t: 'Privacy', href: 'https://github.com/thomasoclegg/gmail-to-agent/blob/main/PRIVACY.md', target: '_blank', rel: 'noopener' },
+    { t: 'Updates', href: 'https://openinaiagent.com/#updates', target: '_blank', rel: 'noopener' },
     { t: 'Help', href: 'https://openinaiagent.com/', target: '_blank', rel: 'noopener' },
-  ]), 'footer links', f.links);
+  ]), 'footer links include Updates', f.links);
+  check((await evaluate(`document.getElementById('update-notice').hidden`)) === true, 'update notice hidden by default');
+
+  await open('real', {}, { env: { local: { unseenRelease: '1.7' } } });
+  await sleep(40);
+  let un = await evaluate(`(() => { const n = document.getElementById('update-notice'); return { hidden: n.hidden, text: n.textContent.replace(/\\s+/g, ' ').trim(),
+    pHref: document.getElementById('update-primary').getAttribute('href'), sHref: document.getElementById('update-secondary').getAttribute('href') }; })()`);
+  check(!un.hidden && un.text.includes('Updated to 1.7.') && un.pHref === 'https://openinaiagent.com/#whats-new' && un.sHref === 'https://openinaiagent.com/#updates', 'unseenRelease=1.7 shows update notice and links', un);
+  await click(`document.getElementById('update-dismiss')`);
+  await sleep(40);
+  check((await evaluate(`document.getElementById('update-notice').hidden`)) === true && (await evaluate(`window.__log.localRemoves`)).includes('unseenRelease'), 'dismissing update notice hides it and clears unseenRelease');
+
+  await open('real', {}, { env: { local: { handoffCount: 10 } } });
+  await sleep(40);
+  un = await evaluate(`(() => { const n = document.getElementById('update-notice'); return { hidden: n.hidden, text: n.textContent.replace(/\\s+/g, ' ').trim(),
+    pHref: document.getElementById('update-primary').getAttribute('href') }; })()`);
+  check(!un.hidden && un.text.includes('Saving time?') && /chromewebstore\.google\.com/.test(un.pHref), '10th handoff shows review and updates notice', un);
+  await click(`document.getElementById('update-dismiss')`);
+  await sleep(40);
+  check((await evaluate(`document.getElementById('update-notice').hidden`)) === true, 'dismissing review notice hides it');
+  await open('real', {});
 });
 
 await scenario('B14 donation block hidden while DONATION is empty, partial or non-https', async (check) => {
@@ -1539,6 +1560,19 @@ await scenario('P06 toolbar list: nothing picked says so; Settings opens the set
   await openPopup({ targets: ['codex'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 0, total: 0, thread: true } } }, commands: COMMANDS });
   await sleep(40);
   check((await popupState()).last === null, 'Codex alone and not used yet: no line (the shortcut opens this list to ask)');
+
+  await openPopup({ targets: ['claude'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 0, total: 0, thread: true } } }, local: { unseenRelease: '1.7' } });
+  await sleep(40);
+  let nb = await evaluate(`({ hidden: document.getElementById('nudge').hidden, text: document.getElementById('nudge-text').textContent, p: document.getElementById('nudge-primary').textContent, focus: document.activeElement?.dataset?.id })`);
+  check(!nb.hidden && nb.text.startsWith('Updated to 1.7:') && nb.p === "What's new" && nb.focus === 'claude', 'popup shows 1.7 update bar without stealing focus from first AI', nb);
+  await click(`document.getElementById('nudge-dismiss')`);
+  await sleep(40);
+  check((await evaluate(`document.getElementById('nudge').hidden`)) === true, 'dismissing popup update bar hides it');
+
+  await openPopup({ targets: ['claude'] }, { activeTab: GMAIL_TAB, answers: { 7: { state: { ok: true, ticked: 0, total: 0, thread: true } } }, local: { handoffCount: 10 } });
+  await sleep(40);
+  nb = await evaluate(`({ hidden: document.getElementById('nudge').hidden, text: document.getElementById('nudge-text').textContent, p: document.getElementById('nudge-primary').textContent })`);
+  check(!nb.hidden && nb.text === 'Saving time with Open in AI Agent?' && nb.p === 'Rate in store', 'popup shows 10th-handoff review/updates bar', nb);
 });
 
 await scenario('P08 toolbar list on another site with text selected: the selected-text items, enabled; a pick asks background.js to send that tab\'s selection, then the list closes; a refused pick asks to select again', async (check) => {

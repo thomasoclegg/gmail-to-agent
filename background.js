@@ -132,7 +132,12 @@ async function injectIntoGmailTabs() {
 chrome.runtime.onInstalled.addListener(async (details) => {
   syncUninstallUrl();
   await firstRun(details).catch((e) => console.warn('First run:', e));
-  if (details.reason === 'update') await migratePrompts().catch((e) => console.warn('Prompts:', e));
+  if (details.reason === 'update') {
+    await migratePrompts().catch((e) => console.warn('Prompts:', e));
+    if (details.previousVersion && !details.previousVersion.startsWith(`${RELEASE_SERIES}.`)) {
+      await Promise.resolve(chrome.storage?.local?.set?.({ unseenRelease: RELEASE_SERIES })).catch(() => {});
+    }
+  }
   rebuildMenus();
   if (details.reason === 'install' || details.reason === 'update') {
     await injectIntoGmailTabs().catch((e) => console.warn('Gmail tabs:', e));

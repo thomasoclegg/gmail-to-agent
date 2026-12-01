@@ -942,6 +942,51 @@ function showMoved() {
     .catch(() => {});
 }
 
+let updateNoticeMode = '';
+function clearUpdateNotice() {
+  if (!updateNoticeMode) return;
+  const mode = updateNoticeMode;
+  updateNoticeMode = '';
+  $('update-notice').hidden = true;
+  if (mode === 'update') Promise.resolve(chrome.storage.local?.remove?.('unseenRelease')).catch(() => {});
+  else Promise.resolve(chrome.storage.local?.set?.({ nudgeDismissed: true })).catch(() => {});
+}
+
+for (const id of ['update-primary', 'update-secondary', 'update-dismiss']) {
+  $(id)?.addEventListener('click', clearUpdateNotice);
+}
+
+function showUpdateNotice() {
+  Promise.resolve(chrome.storage.local?.get?.({ unseenRelease: '', handoffCount: 0, nudgeDismissed: false }))
+    .then((local) => {
+      const isUpdate = local?.unseenRelease === RELEASE_SERIES;
+      const isReview = !isUpdate && !local?.nudgeDismissed && Number(local?.handoffCount) >= NUDGE_AT_HANDOFFS;
+      if (!isUpdate && !isReview) {
+        updateNoticeMode = '';
+        $('update-notice').hidden = true;
+        return;
+      }
+      updateNoticeMode = isUpdate ? 'update' : 'review';
+      if (isUpdate) {
+        $('update-title').textContent = `Updated to ${RELEASE_SERIES}.`;
+        $('update-body').textContent = '50-email triage, cleaner summaries and desktop child sessions.';
+        $('update-primary').textContent = "What's new";
+        $('update-primary').href = WHATS_NEW_URL;
+        $('update-secondary').textContent = 'Get release notes by email';
+        $('update-secondary').href = UPDATES_URL;
+      } else {
+        $('update-title').textContent = 'Saving time?';
+        $('update-body').textContent = 'Help others find Open in AI Agent, or subscribe to major updates.';
+        $('update-primary').textContent = 'Rate in store';
+        $('update-primary').href = storeReviewUrl();
+        $('update-secondary').textContent = 'Get release notes by email';
+        $('update-secondary').href = UPDATES_URL;
+      }
+      $('update-notice').hidden = false;
+    })
+    .catch(() => {});
+}
+
 // An edit still waiting for its pause is saved before the page goes, or is hidden, so closing the tab loses nothing.
 function flushEdits() {
   saveStyle();
@@ -1306,6 +1351,7 @@ chrome.storage.sync.get({ targets: DEFAULT_TARGETS, folder: '', toolbarButton: t
   if (!$('helper-box').hidden) refreshHelperStatus();
 });
 showMoved();
+showUpdateNotice();
 showShortcuts();
 pinHint();
 setReportLink([]);

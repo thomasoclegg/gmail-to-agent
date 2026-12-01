@@ -49,10 +49,15 @@ if (globalThis.vpaContentLoaded !== true) {
     codex: (prompt) => deepLink('codex', prompt, settings.folder),
   };
 
-  // The AI picked last, for the "send to the AI you used last" shortcut (background.js reads it).
+  // The AI picked last, for the "send to the AI you used last" shortcut (background.js reads it), plus the local
+  // hand-off count for the one-time review and release-notes prompt on Settings and the toolbar list.
   function remember(target) {
     try {
-      globalThis.chrome?.storage?.local?.set({ lastTarget: target.id })?.catch?.(() => {});
+      const local = globalThis.chrome?.storage?.local;
+      local?.set({ lastTarget: target.id })?.catch?.(() => {});
+      Promise.resolve(local?.get?.(['handoffCount']))
+        .then((s) => local?.set({ handoffCount: (Number(s?.handoffCount) || 0) + 1 })?.catch?.(() => {}))
+        .catch(() => {});
     } catch {
       // An orphaned copy (extension updated) has no storage left; the pick still runs.
     }

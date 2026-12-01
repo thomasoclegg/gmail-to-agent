@@ -409,3 +409,12 @@ function defang(text) {
 }
 
 const UNINSTALL_URL = 'https://openinaiagent.com/uninstall/';
+const RELEASE_SERIES = '1.7';
+const WHATS_NEW_TEXT = 'Updated to 1.7: 50-email triage, cleaner summaries and desktop child sessions.';
+const WHATS_NEW_URL = 'https://openinaiagent.com/#whats-new';
+const UPDATES_URL = 'https://openinaiagent.com/#updates';
+const CWS_REVIEW_URL = 'https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk/reviews';
+const AMO_REVIEW_URL = 'https://addons.mozilla.org/firefox/addon/open-in-ai-agent-for-gmail/reviews/';
+const NUDGE_AT_HANDOFFS = 10;
+const storeReviewUrl = (isFirefox = typeof globalThis.chrome?.runtime?.getBrowserInfo === 'function') =>
+  isFirefox ? AMO_REVIEW_URL : CWS_REVIEW_URL;

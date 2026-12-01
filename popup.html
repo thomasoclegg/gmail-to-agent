@@ -27,6 +27,13 @@
   .sheet { padding: 14px 16px 12px; }
   .mast { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font: 600 14px/1.3 var(--sans); }
   .mast img { width: 20px; height: 20px; flex: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--icon-ring); }
+  .nudge { margin: 0 0 10px; padding: 8px 0 9px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule);
+           font-size: 13px; line-height: 1.45; color: var(--ink); }
+  .nudge p { margin: 0 0 4px; }
+  .nudge-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .nudge button.dismiss { padding: 0; font: inherit; color: var(--ink-2); cursor: pointer; background: none; border: 0;
+                          text-decoration: underline; text-decoration-color: var(--rubric); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  .nudge button.dismiss:hover { color: var(--ink); text-decoration-thickness: 2px; }
   .context { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
   /* Outside Gmail: the settings page's notice, a ruled band with the hint in ink. */
   .context.hint { margin-bottom: 12px; padding: 9px 0 10px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule);
@@ -54,13 +61,21 @@
   kbd { display: inline-block; min-width: 1.6em; padding: 0.1em 0.38em 0.12em; margin: 0 0.04em; text-align: center;
         font: 600 0.82em/1.25 var(--sans); vertical-align: 0.06em; color: var(--ink); background: var(--key-bg);
         border: 1px solid var(--key-line); border-bottom-width: 2px; border-radius: 4px; }
-  .ai:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--rubric); outline-offset: 2px; }
+  .ai:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, .nudge button.dismiss:focus-visible { outline: 3px solid var(--rubric); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="sheet">
   <header class="mast"><img src="icons/icon48.png" alt=""><span>Open in AI Agent</span></header>
+  <div class="nudge" id="nudge" hidden>
+    <p id="nudge-text"></p>
+    <div class="nudge-links">
+      <a id="nudge-primary" href="https://openinaiagent.com/#whats-new" target="_blank" rel="noopener"></a>
+      <a id="nudge-secondary" href="https://openinaiagent.com/#updates" target="_blank" rel="noopener"></a>
+      <button type="button" class="dismiss" id="nudge-dismiss">Dismiss</button>
+    </div>
+  </div>
   <!-- popup.js fills these from TARGETS and from what the Gmail tab in front has open or ticked. -->
   <p class="context" id="context"></p>
   <p class="empty" id="empty" hidden>Nothing picked yet. Pick your AIs in Settings.</p>

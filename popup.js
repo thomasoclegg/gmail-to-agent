@@ -193,6 +193,48 @@ async function showLast(chosen) {
   $('last').hidden = false;
 }
 
+let nudgeMode = '';
+function clearNudge() {
+  if (!nudgeMode) return;
+  const mode = nudgeMode;
+  nudgeMode = '';
+  $('nudge').hidden = true;
+  if (mode === 'update') Promise.resolve(chrome.storage.local.remove?.('unseenRelease')).catch(() => {});
+  else Promise.resolve(chrome.storage.local.set?.({ nudgeDismissed: true })).catch(() => {});
+}
+
+for (const id of ['nudge-primary', 'nudge-secondary', 'nudge-dismiss']) {
+  $(id)?.addEventListener('click', clearNudge);
+}
+
+async function showNudge() {
+  const local = await Promise.resolve(
+    chrome.storage.local.get({ unseenRelease: '', handoffCount: 0, nudgeDismissed: false }),
+  ).catch(() => ({}));
+  const isUpdate = local.unseenRelease === RELEASE_SERIES;
+  const isReview = !isUpdate && !local.nudgeDismissed && Number(local.handoffCount) >= NUDGE_AT_HANDOFFS;
+  if (!isUpdate && !isReview) {
+    nudgeMode = '';
+    $('nudge').hidden = true;
+    return;
+  }
+  nudgeMode = isUpdate ? 'update' : 'review';
+  if (isUpdate) {
+    $('nudge-text').textContent = WHATS_NEW_TEXT;
+    $('nudge-primary').textContent = "What's new";
+    $('nudge-primary').href = WHATS_NEW_URL;
+    $('nudge-secondary').textContent = 'Email updates';
+    $('nudge-secondary').href = UPDATES_URL;
+  } else {
+    $('nudge-text').textContent = 'Saving time with Open in AI Agent?';
+    $('nudge-primary').textContent = 'Rate in store';
+    $('nudge-primary').href = storeReviewUrl();
+    $('nudge-secondary').textContent = 'Email updates';
+    $('nudge-secondary').href = UPDATES_URL;
+  }
+  $('nudge').hidden = false;
+}
+
 async function main() {
   const [stored, tab] = await Promise.all([
     chrome.storage.sync.get({ targets: DEFAULT_TARGETS, bulkMode: DEFAULT_BULK_MODE, ...PROMPT_KEYS }),
@@ -219,7 +261,7 @@ async function main() {
     }),
   );
   document.querySelector('.ai:not(:disabled)')?.focus();
-  await showLast(chosen);
+  await Promise.all([showLast(chosen), showNudge()]);
 }
 
 main().catch((e) => console.warn('Toolbar list:', e));

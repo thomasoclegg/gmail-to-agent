@@ -1,6 +1,6 @@
 # Open in AI Agent for Gmail
 
-**[Website](https://openinaiagent.com/) · [Chrome Web Store](https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk) · [Download](https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent.zip) · [Video](https://www.youtube.com/watch?v=5O1DDCq7sNY) · [Install video](https://www.youtube.com/watch?v=xGDSdIC2wjY) · [Privacy](PRIVACY.md)**
+**[Website](https://openinaiagent.com/) · [Chrome Web Store](https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk) · [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/open-in-ai-agent-for-gmail/) · [Download](https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent.zip) · [Video](https://www.youtube.com/watch?v=5O1DDCq7sNY) · [Install video](https://www.youtube.com/watch?v=xGDSdIC2wjY) · [Privacy](PRIVACY.md)**
 
 ![In Gmail, an email is right-clicked and Ask ChatGPT picked from the top of the menu. The thread is copied, ChatGPT opens in a new tab and the thread is pasted in, ready to check before pressing Enter. An illustration with a made-up inbox.](docs/media/hero.gif)
 
@@ -195,13 +195,13 @@ On the settings page, **Check Gmail** asks an open Gmail tab whether the extensi
 
 ## Install
 
-The [Chrome Web Store listing](https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk) is live, for Chrome and the browsers that install from it. Edge and Firefox install from the download on GitHub until their own listings are live, and Edge can also use the Chrome Web Store. The [website](https://openinaiagent.com/#install) shows the right one for the browser you visit it with. A [54-second video](https://www.youtube.com/watch?v=xGDSdIC2wjY) shows every step in Chrome.
+The [Chrome Web Store listing](https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk) and [Firefox Add-ons listing](https://addons.mozilla.org/firefox/addon/open-in-ai-agent-for-gmail/) are live. Edge can install from the Chrome Web Store or from the download on GitHub until its own listing is live. The [website](https://openinaiagent.com/#install) shows the right one for the browser you visit it with. A [54-second video](https://www.youtube.com/watch?v=xGDSdIC2wjY) shows every step in Chrome.
 
 | Browser | Store | Or from GitHub |
 | --- | --- | --- |
 | Chrome, Chromium, Brave, Opera, Vivaldi, Arc, Perplexity Comet | [Chrome Web Store](https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk) | [open-in-ai-agent.zip](https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent.zip), loaded unpacked (steps below) |
 | Microsoft Edge | Edge Add-ons: coming soon | The same zip, loaded unpacked in `edge://extensions`. Edge can also install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk) once you allow extensions from other stores. |
-| Firefox 140 or later | Firefox Add-ons: coming soon | [open-in-ai-agent-firefox.zip](https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent-firefox.zip), as a temporary add-on (below). Firefox removes it when it restarts. |
+| Firefox 140 or later | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/open-in-ai-agent-for-gmail/) | [open-in-ai-agent-firefox.zip](https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent-firefox.zip), for temporary testing in `about:debugging` |
 | Safari | Planned | Not yet. A Safari version needs Apple's paid developer programme and Xcode. |
 | Internet Explorer | No | Microsoft retired Internet Explorer in June 2022, and it never ran extensions like this one. Use Edge. |
 
@@ -218,7 +218,7 @@ From the download, in Chrome, Edge and other Chromium browsers:
 
 To update a downloaded copy, unzip the new version over the same folder and click the reload icon on the extension's card in your browser's extensions page. Open Gmail tabs pick up the new version by themselves.
 
-In Firefox, until the Firefox Add-ons listing is live: [download open-in-ai-agent-firefox.zip](https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent-firefox.zip), open `about:debugging`, click **This Firefox**, then **Load Temporary Add-on** and pick the zip. Firefox keeps an unsigned add-on only until it restarts, so you load it again after each restart.
+In Firefox, install from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/open-in-ai-agent-for-gmail/) so it stays installed across restarts and updates automatically. To test a local download temporarily instead, [download open-in-ai-agent-firefox.zip](https://github.com/thomasoclegg/gmail-to-agent/releases/latest/download/open-in-ai-agent-firefox.zip), open `about:debugging`, click **This Firefox**, then **Load Temporary Add-on** and pick the zip.
 
 ## Settings
 
