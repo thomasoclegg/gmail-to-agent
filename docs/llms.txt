@@ -25,5 +25,5 @@
   - https://openinaiagent.com/firefox-ai-gmail/
 - Release notes signup & RSS: https://openinaiagent.com/#updates (`https://github.com/thomasoclegg/gmail-to-agent/releases.atom`)
 - Source repository (MIT): https://github.com/thomasoclegg/gmail-to-agent
-- Privacy policy: https://github.com/thomasoclegg/gmail-to-agent/blob/main/PRIVACY.md
+- Privacy policy: https://openinaiagent.com/privacy/
 - Latest releases (Chrome & Firefox zips): https://github.com/thomasoclegg/gmail-to-agent/releases/latest

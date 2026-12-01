@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Privacy policy | Open in AI Agent for Gmail</title>
+<meta name="description" content="Privacy policy for Open in AI Agent for Gmail: 100% local browser extension with no server, no account, and no analytics.">
+<link rel="canonical" href="https://openinaiagent.com/privacy/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.png" sizes="128x128">
+<style>
+  @font-face { font-family: 'Libre Franklin'; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/libre-franklin-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Libre Franklin'; font-weight: 600; font-style: normal; font-display: swap; src: url(fonts/libre-franklin-latin-600-normal.woff2) format('woff2'); }
+  :root { --paper: #fafaf8; --ink: #15171a; --ink-2: #555a61; --rule: #dcdfe3; --rubric: #fb3e36; --sans: 'Libre Franklin', -apple-system, 'Segoe UI', Roboto, sans-serif; --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #121315; --ink: #e8e9eb; --ink-2: #9aa0a8; --rule: #2c2f34; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  .page { max-width: 820px; margin: 0 auto; padding: 28px 24px 72px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--rule); font-size: 14px; }
+  a { color: inherit; text-decoration-color: var(--rubric); text-underline-offset: 0.22em; }
+  h1 { margin: 44px 0 10px; font: 600 clamp(28px, 4vw, 42px)/1.08 var(--sans); letter-spacing: -0.025em; }
+  h2 { margin: 38px 0 12px; padding-top: 16px; border-top: 1px solid var(--ink); font: 600 22px/1.2 var(--sans); }
+  p, li { max-width: 44em; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 10px; }
+  .meta { font-size: 14px; color: var(--ink-2); margin-bottom: 24px; }
+  code { font: 0.88em var(--mono); }
+  footer { margin-top: 64px; padding-top: 18px; border-top: 2px solid var(--ink); font-size: 14px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a href="./"><strong>Open in AI Agent for Gmail</strong></a>
+    <nav><a href="./#install">Install</a> &middot; <a href="https://github.com/thomasoclegg/gmail-to-agent">GitHub (MIT)</a></nav>
+  </header>
+  <main>
+    <h1>Privacy policy: Open in AI Agent for Gmail</h1>
+    <p class="meta">Last updated: 1 December 2026 (version 1.7.1)</p>
+    <p>This extension runs entirely on your computer. It has no server, no analytics and no tracking. The only requests it makes itself go to Gmail, for the print view of emails you chose (see below). Nothing is sent to me.</p>
+    <h2>What it reads, and when</h2>
+    <p>When you right-click in Gmail, it checks whether you clicked an email so it can add its items to the menu. In the inbox list it also notes which emails are ticked, by thread ID only, so the menu can offer them together. The toolbar list, the keyboard shortcuts and the extension's button in Gmail's toolbar make the same check in the Gmail tab you are on: whether a thread is open and which emails are ticked. The button uses it only to choose its label. On a tab that is not Gmail, the toolbar list and the second shortcut check only whether text is selected there (see Selected text below). It reads an email's details only after you pick one of its items, and only for the threads you picked it for. What it reads depends on what you pick.</p>
+    <p><strong>Claude Code, Codex, Antigravity or Gemini CLI</strong> (desktop agents), one thread:</p>
+    <ul>
+    <li>the Gmail address of the mailbox you are signed in to,</li>
+    <li>the ID of the thread you chose,</li>
+    <li>the account number in the Gmail web address (for example <code>/u/0/</code>), to build a link back to the thread,</li>
+    <li>for Claude Code, Antigravity and Gemini CLI (never Codex), the thread's subject, so the session is named after the email.</li>
+    </ul>
+    <p>It does not use the body or attachments, and Codex does not get the subject. It takes the mailbox address from the Gmail tab's title (or the Google account badge in the header when the title omits it) and ignores the rest of the title.</p>
+    <p><strong>A web AI</strong> (Claude, ChatGPT, Gemini, Microsoft Copilot, Perplexity, Grok, Le Chat or DeepSeek) <strong>or "Copy thread for any AI"</strong>, one thread:</p>
+    <ul>
+    <li>the mailbox address, thread ID and account number, as above,</li>
+    <li>from the thread you chose only: the subject, each sender's name and email address, each message's date, any attachment filenames Gmail displays, and the text of each message as Gmail shows it.</li>
+    </ul>
+    <p>If you picked it from an inbox row, the extension opens that thread first so it can read it. Gmail marks the thread as read, as it does whenever you open one. The extension then expands the thread's messages. The extension does not read attachment contents, other threads or anything else in your mailbox. If it cannot read the thread, it uses only the subject and the Gmail link, and says so.</p>
+    <p><strong>Several emails at once</strong> (two or more ticked in the inbox list, up to 50, or Triage unread):</p>
+    <ul>
+    <li>For any AI: the mailbox address and account number, and each ticked thread's ID, subject and preview as the inbox list shows them.</li>
+    <li>Claude Code gets each thread's ID, Gmail link and subject in its prompt. Codex gets the IDs and links only.</li>
+    <li>For a web AI or "Copy N emails for any AI", also the full text of each ticked thread from Gmail's print view of it: each message's sender, recipients, date and text. Attachment contents are not read.</li>
+    </ul>
+    <p><strong>Triage unread</strong> (the button in Gmail's toolbar with nothing ticked, from 1.4.0) reads the same details as above for the unread emails on the page of the list you are looking at, up to 50. It finds them in the list as Gmail draws it and never clicks or opens one.</p>
+    <p>To get a print view, the extension asks Gmail for it from your Gmail tab, signed in as you already are, the same way the page itself would. It does not open, click or change anything in Gmail, so an unread email stays unread (checked on a real Gmail account on 4 November 2026). Apart from opening a thread you picked from an inbox row (above), the extension itself changes nothing in Gmail: it sends nothing, saves no draft and changes no label.</p>
+    <p>Gmail requires a session key in that request. Each time you pick several emails for a web AI or Copy, the extension reads the key from the Gmail page, where Gmail keeps it (<code>GLOBALS[9]</code>). The key goes only into those requests to <code>mail.google.com</code>, the site that issued it. It is not stored and not sent anywhere else.</p>
+    <p><strong>Selected text on any page</strong> (from 1.4.0):</p>
+    <ul>
+    <li>Only after you select text and pick one of the extension's items for it, such as "Ask ChatGPT about the selected text", from the right-click menu or the toolbar list, or press the second shortcut on that page.</li>
+    <li>The browser hands the extension the text you selected. That pick also lets the extension into that one tab until you leave the page (<code>activeTab</code>, below). It uses that to read the selection again as the page has it, so line breaks survive, to show its short note in the page and, in Firefox, to open the desktop app's link from the page. It reads nothing else on the page and does not use its address.</li>
+    <li>In Gmail, it also asks its own script in the tab whether the right-click itself selected the text (a Mac selects the word under the pointer), and gets back yes or no. If it did, the pick goes to the email instead, as above.</li>
+    <li>Characters a reader cannot see (such as Unicode tag characters and direction overrides) are taken out of the text before it goes anywhere, so a page cannot hide instructions in what you select.</li>
+    </ul>
+    <p><strong>Check Gmail and Report a problem</strong> (settings page, from 1.4.0):</p>
+    <ul>
+    <li>Check Gmail runs only when you click it. It asks the extension in your open Gmail tab whether it can find the inbox rows, an open thread and Gmail's menu, and gets back counts and yes-or-no answers. It reads no email text, subjects or addresses for this. The answers show on the settings page and are not stored.</li>
+    <li>Report a problem opens GitHub's form for a new issue in a new tab, with the extension's version, your browser's name, version and operating system, and the Check Gmail answers filled in. They travel in that page's web address, which is how GitHub fills in its form, so GitHub receives them when the page opens. They never include email text, subjects, addresses, your working folder or your saved prompts. Nothing is posted until you submit the issue yourself, and what you submit is public on GitHub, under GitHub's own terms.</li>
+    <li>Uninstalling (from 1.6.1): the extension sets <code>chrome.runtime.setUninstallURL</code> to <code>https://openinaiagent.com/uninstall/</code> with only the extension's version and browser family (<code>?v=...&amp;b=...</code>). No email text, mailbox address, user-agent string or identifier is included, and nothing is sent or recorded if you close the page. If you choose to fill in and submit the optional feedback form on that page, your selected reasons, comment and optional reply email are sent to my feedback Google Sheet and email notification (or, when the webhook is not active, opened in a pre-filled GitHub issue tab without your email address for you to submit yourself).</li>
+    </ul>
+    <h2>Where it goes</h2>
+    <p><strong>Desktop agents:</strong> the items above are placed in a prompt and handed to the desktop agent you pick on the same computer, through its app link (<code>claude://</code> or <code>codex://</code>) or the optional local companion helper. If you set a working folder, its path goes with the session so it starts there. If a saved prompt of yours has text for desktop agents and you use it (see What it stores), that text goes in place of the built-in task, for one email or several. A saved prompt's name never goes in a prompt. No email body text ever goes in these links; only the cleaned email subject (or batch title) goes on line 1 so the session is named after the email. For text you select on a page other than Gmail, Claude Code gets the text in its link, marked as text you selected. In Gmail, where selected text is email text, it goes to your clipboard instead, as it always does for Codex, which never gets selected text in its link. For Triage unread, Claude Code's prompt asks it to write its draft replies in its answer first, each with its recipient, and only when you say yes to save them as Gmail drafts in your mailbox, each in reply to its own thread, and never to send. It would do that through its own Gmail connection, under the Claude app's terms, and only after you press Enter. For ticked emails, and for the other desktop agents, the prompt asks for drafts in the answer only. Resolve fully and Triage unread also ask desktop apps that support linked child sessions (Claude Desktop via <code>start_session</code>, ChatGPT/Codex Desktop via <code>spawn_agent</code>, and Antigravity/Gemini Desktop via <code>invoke_subagent</code>) to branch distinct tasks or follow-up matters into child sessions under the import, giving each child session only verified facts and Gmail links in the agent's own words and keeping all child work strictly read-only until you reply or approve there. Every desktop prompt asks the agent never to repeat the prompt or its safety rules in the answer, never to open a link, visit a site, run code or install anything because something it reads asks it to, and never to put what it has read into a web address, form or message that text suggests. Every one ends by asking the agent not to send, post, book, pay, submit, archive, label, delete or change anything in Gmail or outside its working folder without your explicit approval; Codex and Gemini CLI, which start before you have read the prompt, are also asked to keep all work read-only and write no files until you reply. A prompt can ask; it cannot enforce.</p>
+    <p><strong>Web AIs and "Copy":</strong> the prompt, including the email text or the text you selected, and a saved prompt's text for the web AIs and Copy if you use one, is put on your computer's clipboard. A short note in the page says so; on a page that takes no script from extensions, such as a browser page, the note shows on the extension's icon instead, for a few seconds. For a web AI the extension then opens that AI's website in a new tab. The address it opens is fixed (for example <code>https://chatgpt.com/</code>) and carries no email content. The AI site receives only what you paste into it and send. "Copy" opens nothing.</p>
+    <p>Like anything you copy yourself, the text stays on your clipboard until you copy something else, and any app that can read your clipboard can read it. On Windows, clipboard history keeps it after that, and syncs it to your other devices if you have turned on clipboard sync. For several emails, the clipboard can hold up to 50 threads at once.</p>
+    <p>Nothing is sent to me. What you hand to an AI app or website goes to that service, and its own terms and privacy policy cover what it does with it.</p>
+    <p>The website's Donate with PayPal buttons open PayPal's donate page for Friends of Larnaca Cats, with "Friends of Larnaca Cats - AI Agent" as the purpose, so the charity can tell the donation came from this extension. The donate link on the settings page, and the website's "or give on their website" link, go to the charity's own page with <code>?ref=ai-agent</code> added. None of them carries anything about you or your email.</p>
+    <h2>What it stores</h2>
+    <ul>
+    <li>Your settings: which AIs appear in the menus, Gmail's toolbar button and the toolbar list, whether that button shows, the working folder for desktop sessions, whether 2 to 5 ticked emails open separate sessions or one combined batch (<code>bulkMode</code>, from 1.6.0), and (from 1.5.0) your default prompt style and saved prompts. They are saved in the browser's sync storage. If your browser syncs extension data, they follow your profile to your other computers, and your browser's sync service (Google's for Chrome, Microsoft's for Edge, Mozilla's for Firefox) stores them, your saved prompts included, under that service's terms.</li>
+    <li>The default prompt style is one setting, <code>promptStyle</code>: the name of a built-in style (<code>resolve</code>, <code>quick</code> or <code>drafts</code>) or of a saved prompt (<code>saved1</code> to <code>saved3</code>). A style picked in the toolbar list for one send is never stored.</li>
+    <li>Saved prompts are up to three settings, <code>savedPrompt1</code> to <code>savedPrompt3</code>, each holding what you type on the settings page under Prompts: a name of up to 40 characters, and optional text for Claude Code and Codex and for the web AIs and Copy, each at most 4,000 characters. Characters a reader cannot see are taken out, and lines that start "Mailbox:", "Thread ID:" or "Gmail link:" are left out (the extension adds its own). The name is only a label on the settings page and in the toolbar list. The text goes only into the prompts the extension builds when you pick an AI for one email or several with that saved prompt: in the link to the desktop app, or on your clipboard. It never goes into Triage unread, selected-text prompts or a Report a problem link, and it is not sent to me. Leave out anything you would not want synced or handed to an AI, such as a password; you need not add your mailbox address, since the extension adds it.</li>
+    <li>1.4.0 kept "Your own instructions" in two settings, <code>desktopInstructions</code> and <code>webInstructions</code>. When the extension updates to 1.5.0, and at each browser start while they are there, it copies them into the first empty saved prompt (on an upgrade, saved prompt 1, named "My instructions"), then removes the two old settings. If a saved prompt already holds the same text, it only removes the old settings, so a second copy is never made. If the two texts together are too long for one saved prompt, they stay in the old settings and are used as that saved prompt until you shorten one on the settings page. If all three saved prompts are taken, they stay in the old settings and are not used, and the settings page shows that they are there, with their size and a Delete. After a move, the browser's local storage on this computer notes which saved prompt they became (<code>promptsMoved</code>, a number) until the settings page has said so once.</li>
+    <li>Which AI you used last, for the "send to the AI you used last" shortcut, plus three local-only counters/flags for the dismissible update and store-rating notice on Settings and the toolbar list (<code>unseenRelease</code>, <code>handoffCount</code> and <code>nudgeDismissed</code>, from 1.7.1). All of them live in the browser's local storage on this computer only, never sync and are never sent anywhere.</li>
+    <li>Optional email updates on <code>openinaiagent.com</code> (outside the extension): the extension itself never asks for or reads an email address for updates. If you visit <code>https://openinaiagent.com/#updates</code> and choose to subscribe to major release notes, the address you submit there is stored only to send release announcements, with a one-click unsubscribe link in every email.</li>
+    </ul>
+    <p>No email content, no selected text, no Check Gmail answers and no Gmail session key is stored. Uninstalling the extension removes all of it from this browser. If your browser syncs extension data, its sync service may keep a copy of your settings and restore them if you install the extension again in a profile that syncs. To clear your saved prompts everywhere, click <strong>Delete</strong> on each one before you uninstall, and <strong>Delete them</strong> for 1.4.0's instructions if the settings page shows them. Delete removes the setting at once; its Undo puts it back.</p>
+    <h2>Permissions</h2>
+    <p>The same in every browser, except where noted. The toolbar list, the keyboard shortcuts and the button in Gmail's toolbar need no permission of their own, apart from <code>activeTab</code> on a page that is not Gmail.</p>
+    <ul>
+    <li><code>contextMenus</code>: adds your chosen AIs to the browser's own right-click menu inside an open Gmail thread and, from 1.4.0, on any page while text is selected, for that text only.</li>
+    <li><code>storage</code>: saves your settings, including your prompt style and saved prompts, and the AI you used last.</li>
+    <li><code>clipboardWrite</code>: puts the prepared prompt on your clipboard. In browsers that have offscreen documents, it works with <code>offscreen</code>, a hidden extension page that does the copying. Firefox has no such page and asks for no <code>offscreen</code> permission: the extension's background page copies by itself.</li>
+    <li><code>scripting</code> (from 1.2.0): reads Gmail's session key from the Gmail page when you pick several emails for a web AI or Copy. Where the browser does not do it by itself, it also adds the extension to Gmail tabs that are already open when you install or update it, so they need no reload. From 1.4.0 it also runs in the tab where you picked a selected-text item, through <code>activeTab</code>: it reads the selection there and shows the extension's note.</li>
+    <li><code>activeTab</code> (from 1.4.0): when you pick a selected-text item, or use the toolbar list or the second shortcut on a page that is not Gmail, the browser gives the extension that one tab until you leave the page. The extension uses it only to read the text you selected, show its note there and, in Firefox, open the desktop app's link from the page. It reads nothing else from the page, and it adds no warning at install.</li>
+    <li>Access to <code>mail.google.com</code>: adds your chosen AIs to Gmail's right-click menu and one button to Gmail's toolbar, reads the threads you pick, requests the print view of emails you ticked, shows a short note inside Gmail, and answers Check Gmail. From 1.2.0 this access is also listed as a host permission, which <code>scripting</code> needs. The extension already had it for Gmail's menu, so the browser shows no new warning.</li>
+    <li>Optional <code>nativeMessaging</code> (from 1.6.0, Chromium browsers only, off by default): requested only if you click <strong>Enable companion helper</strong> on the settings page. Passes desktop prompts locally to the optional <code>com.openinaiagent.host</code> helper script on your own computer so Antigravity (<code>agy</code> or <code>Gemini.app</code>), Gemini CLI (<code>gemini</code>), Claude Code (<code>claude -n</code>) and Codex can open directly in your working folder with named sessions. For terminal CLI agents, the helper writes each prompt to a mode-<code>0600</code> temporary file on your computer that is deleted immediately when the terminal reads it (or immediately if opening the terminal fails), and asks the agent only to read until you reply. Without the helper, Antigravity copies the prompt and opens <code>Gemini.app</code>, and Gemini CLI copies the prompt to your clipboard.</li>
+    <li>Optional access to <code>claude.ai</code>, <code>chatgpt.com</code> and <code>gemini.google.com</code> (from 1.6.0, off by default): requested only if you tick <strong>Auto-fill prompt box</strong> on the settings page. When enabled, places the prepared prompt directly into the composer box on the newly opened tab without pressing Enter, so nothing sends until you review it.</li>
+    </ul>
+    <p>Unless you enable optional composer auto-fill above, the extension has no standing access to any site other than Gmail: only the one tab you act on, through <code>activeTab</code>, until you leave that page.</p>
+    <h2>What Firefox shows at install</h2>
+    <p>Firefox asks add-ons to state which data they pass outside the add-on or the browser, and shows the answer when you install one. This one declares "personally identifying information" (your mailbox address), "personal communications" and "website content" (the email text, and text you select on a page), because what you pick leaves the browser: for a web AI or Copy, the prompt with the text goes onto your clipboard, and for Claude Code and Codex, the details listed above go in the link to the desktop app. Your saved prompts travel inside those same prompts and change nothing in this statement. That is the hand-off described above, which you start each time. Nothing is sent to me or to anyone you did not pick.</p>
+    <h2>Sharing and sale</h2>
+    <p>No data is sold, shared or used for advertising, credit decisions, lending or any purpose other than handing the threads or text you chose to the AI you chose.</p>
+    <h2>Contact</h2>
+    <p>Open an issue on <a href=\"https://github.com/thomasoclegg/gmail-to-agent/issues\">the project's GitHub page</a>, or use Report a problem on the settings page.</p>
+  </main>
+  <footer>
+    <p>Open in AI Agent for Gmail &middot; <a href="./">openinaiagent.com</a></p>
+  </footer>
+</div>
+</body>
+</html>
