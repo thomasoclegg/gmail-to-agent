@@ -194,7 +194,7 @@ const OWN = {
 // information line, NO_FOLLOWING, CODEX_LIMIT, APPROVAL and WEB_APPROVAL), and Triage unread and selected text keep
 // their own tasks whatever the style.
 const PRESETS = [
-  { id: 'resolve', name: 'Resolve fully', note: 'Does the work behind each email first, then gives a clear summary, draft reply and any approvals needed. The most thorough.' },
+  { id: 'resolve', name: 'Resolve fully', note: 'Does the work behind each email first, gives a clear summary and draft, and branches child sessions on desktop. The most thorough.' },
   { id: 'quick', name: 'Quick summary and reply', note: 'Where each email stands and what is asked of you, then a draft reply where one is needed. No deeper work.' },
   { id: 'drafts', name: 'Draft replies only', note: 'Just a draft reply for each email that needs one, in as few words as will do.' },
 ];

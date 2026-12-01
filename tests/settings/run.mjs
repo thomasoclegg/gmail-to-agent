@@ -857,7 +857,7 @@ const checked = (st) => st.styles.find((s) => s.checked)?.id;
 // The same stored items, whatever order the keys were written in.
 const sameStore = (a, b) => same(Object.entries(a).sort(([x], [y]) => (x < y ? -1 : 1)), Object.entries(b).sort(([x], [y]) => (x < y ? -1 : 1)));
 const PRESET_ROWS = [
-  ['resolve', 'Resolve fully', 'Does the work behind each email first, then gives a clear summary, draft reply and any approvals needed. The most thorough.'],
+  ['resolve', 'Resolve fully', 'Does the work behind each email first, gives a clear summary and draft, and branches child sessions on desktop. The most thorough.'],
   ['quick', 'Quick summary and reply', 'Where each email stands and what is asked of you, then a draft reply where one is needed. No deeper work.'],
   ['drafts', 'Draft replies only', 'Just a draft reply for each email that needs one, in as few words as will do.'],
 ];

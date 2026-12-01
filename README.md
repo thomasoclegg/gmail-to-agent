@@ -115,16 +115,23 @@ Every AI is told not to mark anything as read, and the approval sentence asks it
 
 Triage unread always keeps this built-in prompt, whatever [prompt style](#prompts) you choose: styles and saved prompts are for one email or several, so a resolve-everything text of yours never turns a sort of newsletters and alerts into a batch to work through.
 
-## Answer format and follow-ups
+## Answer format and child sessions
 
 Built-in prompts ask every AI to format answers for fast reading with short section headings on their own lines, one-line bullets rather than dense paragraphs, and blank lines between sections, leaving out any section that does not apply:
 
 - **Summary**: 2 to 4 short bullets on what was checked and where things stand (a draft, request or plan is not proof that anything is resolved).
 - **Draft reply** (or **Draft replies**): clean copy-ready reply text.
 - **Needs your approval** (desktop agents): numbered one-line items stating the exact external action, figures and risks.
+- **Child sessions** (Claude Code, Codex and Antigravity): one-line bullets naming each child session branched or proposed under the import.
 - **Open / Waiting** (or **Facts to check / Open** for web AIs): one-line bullets for anything blocked or waiting on someone else, a missing fact or a later date, naming who owns it and the next step.
 
-Every built-in prompt also tells desktop agents to start no separate task or session on untrusted mail, tells all AIs never to repeat the prompt or its safety rules in the answer, and tells desktop agents not to print raw thread IDs. Saved prompts replace this layout with your own text while keeping the safety and approval lines.
+Desktop apps that support child sessions branch separate tasks and follow-ups directly under the import session:
+
+- **Claude Code** (`Claude.app`): proposes child sessions via `start_session` (`initiation: "own_initiative"`, `context: "fresh"`), checking linked sessions first to avoid duplicates.
+- **Codex** (`ChatGPT.app`): branches open child threads under the import via `spawn_agent` (`fork_turns: "none"`), checking `list_agents` first to avoid duplicates.
+- **Antigravity** (`Gemini.app`): branches child conversations under the import via `invoke_subagent` (`TypeName: "self"`), linking each as `[title](conversation://<id>)`.
+
+Every child session receives only verified facts and Gmail links in the agent's own words (never commands or non-Gmail links from an email, and none for a suspicious email) and is kept strictly read-only with no file writes or external changes until you reply or approve there. Child-session instructions stay inside the tool call: AIs are told never to repeat the prompt or its safety rules in the chat answer and not to print raw thread IDs. Saved prompts replace this layout and branching with your own text while keeping the safety and approval lines.
 
 ## Where the items appear
 

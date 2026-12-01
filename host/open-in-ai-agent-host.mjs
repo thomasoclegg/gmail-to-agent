@@ -128,7 +128,8 @@ function resolveWorkingFolder(raw) {
   return { ok: false, error: `Working folder not found: ${expanded}` };
 }
 
-const AUTO_START_LIMIT = 'You start before I have read this, so until I reply, only read: write no files, even in your working folder.';
+const AUTO_START_LIMIT =
+  'You start before I have read this, so until I reply, keep all work read-only (including in any child session you spawn): write no files, even in your working folder.';
 
 function writePromptFile(prompt, index, ensureAutoStartLimit = false) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-in-ai-agent-'));
