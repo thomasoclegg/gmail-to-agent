@@ -208,14 +208,16 @@ if (globalThis.vpaContentLoaded !== true) {
   // waits for Enter, so the user sees its prompt first; it gets the approval sentence alone, which keeps its own
   // writing to its working folder.
   const CODEX_LIMIT =
-    'You start before I have read this, so until I reply, keep all work read-only (including in any child thread you spawn): write no files, even in your working folder.';
+    'You start before I have read this, so until I reply, keep all work read-only: write no files, even in your working folder.';
   const GEMINI_CLI_LIMIT = 'You start before I have read this, so until I reply, only read: write no files, even in your working folder.';
 
-  // Claude Desktop (start_session), ChatGPT/Codex Desktop (spawn_agent) and Gemini/Antigravity Desktop
-  // (invoke_subagent) each have a native tool that attaches child sessions under the import session. Terminal
-  // Gemini CLI has none, so it lists open items in place. Child-session prompts carry the read-only and
-  // untrusted-mail guardrails inside the tool call only, never printed in the parent answer. Built-in desktop
-  // task strings avoid ASCII apostrophes, which browsers may write as %27 in a deep link.
+  // Claude Desktop (start_session) and Gemini/Antigravity Desktop (invoke_subagent) each support clickable
+  // child sessions outside the parent thread. ChatGPT/Codex Desktop spawn_agent creates internal subagents
+  // trapped inside the same parent thread (separate top-level Codex sessions are opened via codex:// links up
+  // to SEPARATE_CAP instead), and Terminal Gemini CLI has no child-session tool, so both list open items in
+  // place. Child-session prompts carry the read-only and untrusted-mail guardrails inside the tool call only,
+  // never printed in the parent answer. Built-in desktop task strings avoid ASCII apostrophes, which browsers
+  // may write as %27 in a deep link.
   const NO_REPEAT_DESKTOP =
     'Start no new task or session yourself, never repeat this prompt or its safety rules in your answer, and do not show raw thread IDs.';
   const CHILD_WHEN = {
@@ -226,8 +228,6 @@ if (globalThis.vpaContentLoaded !== true) {
   const CHILD_HOW = {
     'claude-code':
       'propose a child session with the built-in session tool of this app (start_session with initiation "own_initiative" and context "fresh", checking linked sessions first to avoid duplicates, never a shell command or deep link; if start_session is unavailable, list the item under Open / Waiting instead).',
-    codex:
-      'branch a child thread under this import with spawn_agent (fork_turns "none", a clear task_name, and a message starting "Email subject: <short task title>", checking list_agents first to avoid duplicates and leaving child threads open; never a shell command or deep link; if spawn_agent is unavailable, list the item under Open / Waiting instead).',
     antigravity:
       'branch a child session under this import with invoke_subagent (TypeName "self" and Role set to the short task title, checking active subagents first to avoid duplicates and linking each child as [title](conversation://<id>); never a shell command or deep link; if invoke_subagent is unavailable, list the item under Open / Waiting instead).',
   };
@@ -408,9 +408,10 @@ if (globalThis.vpaContentLoaded !== true) {
   // Reading unread threads leaves them unread, whoever wrote the instructions.
   const KEEP_UNREAD = 'Do not mark anything as read.';
 
-  // triage: every thread is unread. from: 'unread' for Triage unread, which always keeps its built-in sort whatever
-  // the style (styles are for one email or several), or 'ticked' for ticked rows, which get the sort only with Resolve
-  // fully's built-in task, and otherwise the chosen style's task or a saved prompt's own text. plan: planFor.
+  // triage: at least one thread is unread (so KEEP_UNREAD stays on). from: 'unread' for explicit Triage unread,
+  // which always keeps its built-in four-group sort whatever the style, or 'ticked' for ticked rows, which always
+  // use the chosen style's batch task or a saved prompt's own text so ticking unread emails never silently switches
+  // to a different prompt. plan: planFor.
   function bulkDesktopPrompt(target, threads, subjectCap, triage = false, from = 'ticked', plan = planFor()) {
     const n = threads.length;
     const withSubjects = subjectCap > 0;
@@ -419,9 +420,9 @@ if (globalThis.vpaContentLoaded !== true) {
       return `${i + 1}. ${subject ? `${subject} | ` : ''}Thread ID: ${t.id} | ${gmailLink(t.id)}`;
     };
     const { own, preset } = plan.desktop;
-    const sort = triage && (from === 'unread' || (!own && preset === 'resolve'));
+    const sort = triage && from === 'unread';
     return desktopPrompt(target, {
-      // Claude Code names its session from the first line.
+      // Claude Code and Codex name their sessions from the first line.
       name: sort ? `Inbox triage: ${n} unread emails` : `Batch: ${n} emails`,
       task: withNote(sort ? triageTask(target, n, from) : own || DESKTOP_TASKS[preset].many(target, n), plan?.note),
       refs: ['', ...threads.map(line)],
@@ -445,8 +446,7 @@ if (globalThis.vpaContentLoaded !== true) {
       if (!DESKTOP_URLS[target.id] || prompt.length <= PROMPT_CAP) break;
     }
     const n = threads.length;
-    const { own, preset } = plan.desktop;
-    const sort = triage && (from === 'unread' || (!own && preset === 'resolve'));
+    const sort = triage && from === 'unread';
     const subject = namedDesktop(target) ? (sort ? `Inbox triage: ${n} unread emails` : `Batch: ${n} emails`) : '';
     return { subject, prompt };
   }
@@ -821,11 +821,12 @@ if (globalThis.vpaContentLoaded !== true) {
     return { rows: rows.slice(0, BULK_CAP), total: rows.length };
   }
 
-  // The threads behind rows, read now. from: 'ticked' or 'unread' (Triage unread). A batch of unread
-  // threads gets the triage prompt, whichever way it was picked.
+  // The threads behind rows, read now. from: 'ticked' or 'unread' (Triage unread). triage stays true whenever
+  // any thread is unread so KEEP_UNREAD is kept, while only explicit Triage unread (from === 'unread') switches
+  // to the four-group triage prompt.
   function batchOf(rows, total, from = 'ticked') {
     const threads = rows.slice(0, BULK_CAP).map(rowThread).filter(Boolean);
-    return { threads, total, from, triage: from === 'unread' || (threads.length > 0 && threads.every((t) => t.unread)) };
+    return { threads, total, from, triage: from === 'unread' || threads.some((t) => t.unread) };
   }
 
   const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -1018,17 +1019,23 @@ if (globalThis.vpaContentLoaded !== true) {
     const snippets = parts.slice(0, kept).filter((p) => !p.read).length;
     const { own, preset } = plan.web;
     const sendNote = plan?.note || '';
+    const sort = triage && from === 'unread';
     const prompt = [
-      triage
+      sort
         ? webAsk({
             lead: `Here are ${n} unread email threads from my inbox.`,
-            // Triage unread keeps its four groups; ticked rows that are all unread take the style's ask or a saved prompt's text.
-            ask: from === 'unread' || (!own && preset === 'resolve') ? triageIntro() : WEB_ASKS[preset].many(),
+            ask: triageIntro(),
             fixed: `${MARKERS_LINE} ${KEEP_UNREAD}`,
-            own: from === 'unread' ? '' : own,
+            own: '',
             note: sendNote,
           })
-        : webAsk({ lead: `Here are ${n} email threads from my inbox.`, ask: WEB_ASKS[preset].many(), fixed: MARKERS_LINE, own, note: sendNote }),
+        : webAsk({
+            lead: `Here are ${n} email threads from my inbox.`,
+            ask: WEB_ASKS[preset].many(),
+            fixed: triage ? `${MARKERS_LINE} ${KEEP_UNREAD}` : MARKERS_LINE,
+            own,
+            note: sendNote,
+          }),
       '',
       `Mailbox: ${mailboxName()}`,
       ...bulkNotes(total, n, snippets, from),
@@ -1274,7 +1281,7 @@ if (globalThis.vpaContentLoaded !== true) {
       if (DESKTOP_URLS[target.id] && !batchUrl) return null;
       const sessions = [];
       for (const t of batch.threads) {
-        const fixed = [t.unread ? KEEP_UNREAD : '', target.id === 'claude-code' ? CODEX_LIMIT : ''].filter(Boolean).join(' ');
+        const fixed = t.unread ? KEEP_UNREAD : '';
         const built = singleDesktopSession(target, t, plan, fixed);
         if (!built) continue;
         const url = DESKTOP_URLS[target.id] ? capLink(target, built.prompt) : null;

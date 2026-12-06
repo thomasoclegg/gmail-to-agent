@@ -96,10 +96,10 @@ describe('static: manifest, targets, offscreen.html', () => {
   // 1.2.0 added "scripting" and a host permission for Gmail only. 1.4.0 adds "activeTab" (no install
   // warning: tests/package/gmail-tab.mjs compares Chrome's warnings with 1.1.1's), the toolbar list as the
   // action's popup and two keyboard shortcuts. scripts/package.mjs writes the Firefox and Safari manifests from it.
-  test('manifest matches the v1.7.1 spec', () => {
+  test('manifest matches the v1.7.2 spec', () => {
     const m = JSON.parse(read('manifest.json'));
     assert.equal(m.manifest_version, 3);
-    assert.equal(m.version, '1.7.1');
+    assert.equal(m.version, '1.7.2');
     assert.equal(m.name, 'Open in AI Agent for Gmail');
     assert.equal(m.short_name, 'Open in AI Agent');
     assert.equal(
@@ -190,9 +190,9 @@ describe('static: manifest, targets, offscreen.html', () => {
 describe('background: load', () => {
   test('importScripts loads targets.js and every listener registers at top level', () => {
     const w = createWorld();
-    assert.equal(w.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.1&b=chrome');
+    assert.equal(w.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.2&b=chrome');
     const wf = createWorld({ page: { firefox: true } });
-    assert.equal(wf.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.1&b=firefox');
+    assert.equal(wf.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.2&b=firefox');
     eq(w.log.filter((e) => e.ev === 'importScripts').map((e) => e.file), ['targets.js']);
     const c = w.chrome;
     assert.equal(c.runtime.onInstalled.listeners.length, 1);
@@ -1841,6 +1841,27 @@ describe('background: moving 1.4.0\'s own instructions (1.5.0)', () => {
     );
     eq(rMultiHosted, { ok: true, via: 'deeplink', launched: 2 });
     eq(hostCalls, [{ action: 'openUrls', urls: ['claude://code/new?q=S1', 'claude://code/new?q=S2'] }], 'multi-session uses openUrls, never Terminal launch');
+    hostCalls.length = 0;
+    const codex10 = Array.from({ length: 10 }, (_, i) => ({
+      subject: `S${i + 1}`,
+      prompt: `P${i + 1}`,
+      url: `codex://threads/new?prompt=S${i + 1}`,
+    }));
+    const rCodex10 = await dispatch(
+      w.chrome.runtime.onMessage.listeners,
+      {
+        target: 'background',
+        action: 'launchApp',
+        platform: 'codex',
+        folder: '',
+        batchUrl: 'codex://threads/new?prompt=BATCH10',
+        sessions: codex10,
+      },
+      GMAIL_SENDER,
+      w.log,
+    );
+    eq(rCodex10, { ok: true, via: 'deeplink', launched: 10 });
+    eq(hostCalls, [{ action: 'openUrls', urls: codex10.map((s) => s.url) }], 'up to 10 separate Codex sessions use openUrls');
     hostCalls.length = 0;
     const rHostAgy = await dispatch(
       w.chrome.runtime.onMessage.listeners,

@@ -102,12 +102,12 @@ const AUTOFILL_HOSTS = {
 // How several ticked emails are opened (1.6.0): one named session per email (up to SEPARATE_CAP; larger selections
 // stay one batch so 50 tabs or windows never open at once), or one combined batch for up to 50 emails.
 const BULK_CAP = 50;
-const SEPARATE_CAP = 5;
+const SEPARATE_CAP = 10;
 const BULK_MODES = [
   {
     id: 'separate',
     name: 'Separate session per email',
-    note: 'Opens up to 5 ticked emails in separate sessions, each named after its subject (6 to 50 combine into one batch).',
+    note: 'Opens up to 10 ticked emails in separate sessions, each named after its subject (11 to 50 combine into one batch).',
   },
   {
     id: 'batch',

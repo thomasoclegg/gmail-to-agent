@@ -1,6 +1,6 @@
 # Chrome Web Store listing: Open in AI Agent for Gmail
 
-Paste-ready answers for the Developer Dashboard. Upload `dist/open-in-ai-agent-v1.7.1.zip`, built by `node scripts/package.mjs` (the Chrome package, manifest at the zip root, version 1.7.1).
+Paste-ready answers for the Developer Dashboard. Upload `dist/open-in-ai-agent-v1.7.2.zip`, built by `node scripts/package.mjs` (the Chrome package, manifest at the zip root, version 1.7.2).
 
 This one listing serves Chrome and every browser that installs from the Chrome Web Store: Chromium, Brave, Opera, Vivaldi, Arc and Perplexity Comet. Edge has its own store (`store/listing-edge.md`, same package) and Firefox its own package and store (`store/listing-firefox.md`). Safari is planned. Internet Explorer is retired and has no extensions.
 
@@ -22,7 +22,7 @@ Set up in two steps
 Then right-click any email in your inbox. Tabs that are already open need no reload.
 
 New in 1.7: 50-email batches, separate sessions, desktop companion and auto-fill
-• Separate sessions per ticked email: ticking 2 to 5 emails opens a separate chat tab or named desktop session for each thread by default, so unrelated threads never mix and each conversation gets titled after its own subject. Prefer one combined prompt? Switch Multiple emails to One combined batch on Settings or in the toolbar popup (6 to 50 ticked emails combine automatically).
+• Separate sessions per ticked email: ticking 2 to 10 emails opens a separate chat tab or named desktop session for each thread by default, so unrelated threads never mix and each conversation gets titled after its own subject. Prefer one combined prompt? Switch Multiple emails to One combined batch on Settings or in the toolbar popup (11 to 50 ticked emails combine automatically).
 • Local desktop and CLI companion: run the optional companion script once on Mac or Windows (with short setup walkthrough clips on the website) so desktop and terminal coding agents launch straight into your chosen working folder with named sessions and read threads through their own mailbox connection.
 • Optional prompt-box auto-fill: turn on composer auto-fill on Settings to place the prepared prompt straight into the input box on newly opened web chat tabs without pressing Enter, so nothing sends until you review it.
 

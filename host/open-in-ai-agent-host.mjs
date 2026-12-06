@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Optional local Native Messaging companion host for Open in AI Agent (v1.7.1).
+// Optional local Native Messaging companion host for Open in AI Agent (v1.7.2).
 // Zero external dependencies. Receives one JSON message on stdin (32-bit LE length prefix),
 // checks installed desktop/CLI agents or spawns requested agent sessions, and replies on stdout.
 
@@ -8,11 +8,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 
-const VERSION = '1.7.1';
+const VERSION = '1.7.2';
 const HOME = os.homedir();
 const IS_WIN = process.platform === 'win32';
 const MAX_SESSIONS = 50;
-const MAX_SEPARATE_URLS = 5;
+const MAX_SEPARATE_URLS = 10;
 const SAFE_DEEP_LINK = /^(?:claude:\/\/code\/new|codex:\/\/threads\/new)(?:\?[A-Za-z0-9_.!~*'()%&=-]*)?$/;
 
 function nvmBinDirs() {
@@ -381,7 +381,7 @@ function handleMessage(msg) {
     }
     let launched = 0;
     for (const [i, url] of valid.entries()) {
-      if (i > 0) sleepSync(250);
+      if (i > 0) sleepSync(450);
       if (openDeepLinkUrl(url)) launched++;
     }
     return launched ? { ok: true, launched } : { ok: false, error: 'Could not open desktop app link.' };
