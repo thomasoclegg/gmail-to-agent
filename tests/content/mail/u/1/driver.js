@@ -449,7 +449,7 @@
   if (SUITE === 'defaults') {
     await scenario('1d', 'Fresh profile with no stored settings: Gmail menu shows DEFAULT_TARGETS', async (check) => {
       const get = M.calls.find((c) => c.api === 'storage.sync.get');
-      check('content.js asks storage for { targets: DEFAULT_TARGETS, folder: "", toolbarButton: true, bulkMode: "separate" } and (1.5.0) the prompt settings', JSON.stringify(get?.args[0]) === '{"targets":["claude","chatgpt"],"folder":"","toolbarButton":true,"bulkMode":"separate","promptStyle":null,"savedPrompt1":null,"savedPrompt2":null,"savedPrompt3":null,"desktopInstructions":"","webInstructions":""}', JSON.stringify(get?.args));
+      check('content.js asks storage for { targets: DEFAULT_TARGETS, folder: "", toolbarButton: true, bulkMode: "batch" } and (1.5.0) the prompt settings', JSON.stringify(get?.args[0]) === '{"targets":["claude","chatgpt"],"folder":"","toolbarButton":true,"bulkMode":"batch","promptStyle":null,"savedPrompt1":null,"savedPrompt2":null,"savedPrompt3":null,"desktopInstructions":"","webInstructions":""}', JSON.stringify(get?.args));
       const entries = menuEntries(await openRowMenu('A'));
       check('menu starts with Ask Claude, Ask ChatGPT, separator', JSON.stringify(entries.slice(0, 3).map((e) => e.text)) === '["Ask Claude","Ask ChatGPT",""]' && entries[2].sep, JSON.stringify(entries.map((e) => e.text)));
       check('exactly 3 injected entries', entries.filter((e) => e.ours).length === 3, entries.filter((e) => e.ours).length);

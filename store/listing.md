@@ -22,7 +22,7 @@ Set up in two steps
 Then right-click any email in your inbox. Tabs that are already open need no reload.
 
 New in 1.7: 50-email batches, separate sessions, desktop companion and auto-fill
-• Separate sessions per ticked email: ticking 2 to 10 emails opens a separate chat tab or named desktop session for each thread by default, so unrelated threads never mix and each conversation gets titled after its own subject. Prefer one combined prompt? Switch Multiple emails to One combined batch on Settings or in the toolbar popup (11 to 50 ticked emails combine automatically).
+• One hub grouped by subject: ticking 2 to 50 emails opens one clean hub by default that merges related threads and branches one sidebar session per distinct subject in Claude Desktop or Antigravity so you never work on the same matter twice. Prefer raw one-per-email sessions? Switch Multiple emails to Separate session per email on Settings or in the toolbar popup (up to 10 ticked emails).
 • Local desktop and CLI companion: run the optional companion script once on Mac or Windows (with short setup walkthrough clips on the website) so desktop and terminal coding agents launch straight into your chosen working folder with named sessions and read threads through their own mailbox connection.
 • Optional prompt-box auto-fill: turn on composer auto-fill on Settings to place the prepared prompt straight into the input box on newly opened web chat tabs without pressing Enter, so nothing sends until you review it.
 

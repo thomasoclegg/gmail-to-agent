@@ -349,7 +349,7 @@ await scenario('B07 keyboard: Tab reaches tiles with a visible focus ring; Space
     order.push(await evaluate(`(() => { const a = document.activeElement; return a.querySelector?.('.name')?.textContent || a.id || a.textContent.trim().slice(0, 20); })()`));
     await press('Tab');
   }
-  check(order.slice(13, 25).join('|') === "Show the button in Gmail's toolbar|Open Gmail|style-resolve|add-prompt|bulk-mode-separate|Auto-fill prompt box in Claude, ChatGPT and Gemini|check-gmail|report|donate-link|Privacy|Updates|Help", "tab order: 13 tiles, the toolbar-button tile and Open Gmail (steps 1 to 4 together), then the prompts, bulk-mode, auto-fill, Check Gmail, Report a problem, Donate, Privacy, Updates, Help", order);
+  check(order.slice(13, 25).join('|') === "Show the button in Gmail's toolbar|Open Gmail|style-resolve|add-prompt|bulk-mode-batch|Auto-fill prompt box in Claude, ChatGPT and Gemini|check-gmail|report|donate-link|Privacy|Updates|Help", "tab order: 13 tiles, the toolbar-button tile and Open Gmail (steps 1 to 4 together), then the prompts, bulk-mode, auto-fill, Check Gmail, Report a problem, Donate, Privacy, Updates, Help", order);
   await click(tileSel('Gemini'));
   const mouseFocus = await evaluate(`getComputedStyle(document.activeElement).outlineStyle`);
   check(mouseFocus === 'none', 'no focus ring after a mouse click (focus-visible only)', mouseFocus);

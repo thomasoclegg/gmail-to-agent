@@ -105,17 +105,17 @@ const BULK_CAP = 50;
 const SEPARATE_CAP = 10;
 const BULK_MODES = [
   {
-    id: 'separate',
-    name: 'Separate session per email',
-    note: 'Opens up to 10 ticked emails in separate sessions, each named after its subject (11 to 50 combine into one batch).',
+    id: 'batch',
+    name: 'One hub grouped by subject',
+    note: 'Hands up to 50 ticked emails to one hub that merges related threads and branches one sidebar session per subject.',
   },
   {
-    id: 'batch',
-    name: 'One combined batch',
-    note: 'Hands up to 50 ticked emails to one session to sort into tasks.',
+    id: 'separate',
+    name: 'Separate session per email',
+    note: 'Opens up to 10 ticked emails straight into separate sessions without grouping first (11 to 50 combine into one hub).',
   },
 ];
-const DEFAULT_BULK_MODE = 'separate';
+const DEFAULT_BULK_MODE = 'batch';
 const isBulkMode = (id) => BULK_MODES.some((m) => m.id === id);
 const bulkModeOf = (id) => (isBulkMode(id) ? id : DEFAULT_BULK_MODE);
 
