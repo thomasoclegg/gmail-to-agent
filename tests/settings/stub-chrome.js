@@ -11,7 +11,7 @@
   const env = clone(window.__env || {});
   const listeners = [];
   const local = clone(env.local || {});
-  const log = { sets: [], removes: [], gets: [], tabsCreate: [], lastErrorReads: 0, tabsQuery: [], tabsMessages: [], runtimeMessages: [], optionsOpened: 0, closed: 0, shortcutSettings: 0, localRemoves: [] };
+  const log = { sets: [], removes: [], gets: [], tabsCreate: [], lastErrorReads: 0, tabsQuery: [], tabsMessages: [], runtimeMessages: [], optionsOpened: 0, closed: 0, shortcutSettings: 0, localRemoves: [], localSets: [], reloads: 0, permRequests: [] };
   const later = (fn) => setTimeout(fn, 2);
   let failing;
   const getFrom = (keys) => {
@@ -86,7 +86,13 @@
         log.lastErrorReads++;
         return failing;
       },
-      getManifest: () => ({ version: env.version || '1.4.0' }),
+      getManifest: () => ({
+        version: env.version || '1.4.0',
+        ...(env.optionalPermissions ? { optional_permissions: clone(env.optionalPermissions) } : {}),
+      }),
+      reload() {
+        log.reloads++;
+      },
       sendMessage(msg) {
         log.runtimeMessages.push(clone(msg));
         return new Promise((r) => later(() => r(clone(env.runReplies?.[msg?.action] ?? env.runReply ?? { ok: true }))));
@@ -101,6 +107,11 @@
       // storage.local: env.local seeds it; remove is logged (the settings page clears its promptsMoved note).
       local: {
         get: (keys) => Promise.resolve({ ...clone(keys || {}), ...clone(local) }),
+        set: (items) => {
+          Object.assign(local, clone(items));
+          log.localSets.push(clone(items));
+          return Promise.resolve();
+        },
         remove: (keys) => {
           for (const k of Array.isArray(keys) ? keys : [keys]) delete local[k];
           log.localRemoves.push(clone(keys));
@@ -133,6 +144,16 @@
   if (env.commands) {
     stub.commands = { getAll: () => Promise.resolve(clone(env.commands)) };
     if (env.openShortcutSettings) stub.commands.openShortcutSettings = () => (log.shortcutSettings++, Promise.resolve());
+  }
+  if (env.permissions) {
+    stub.permissions = {
+      contains: () => Promise.resolve(!!env.permissions.contains),
+      request: (p) => {
+        log.permRequests.push(clone(p));
+        return Promise.resolve(!!env.permissions.request);
+      },
+      remove: () => Promise.resolve(true),
+    };
   }
   // The toolbar list closes itself after a pick; a page opened by navigation cannot, so count instead.
   window.close = () => void log.closed++;

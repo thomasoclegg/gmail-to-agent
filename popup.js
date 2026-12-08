@@ -133,7 +133,22 @@ async function pick(target, state, tab, selected, button) {
   busy = true;
   for (const b of document.querySelectorAll('.ai')) b.setAttribute('aria-disabled', 'true');
   if (target.via === 'host' && typeof chrome.permissions?.request === 'function' && chrome.runtime?.getManifest?.()?.optional_permissions?.includes('nativeMessaging')) {
-    await Promise.resolve(chrome.permissions.request({ permissions: ['nativeMessaging'] })).catch(() => false);
+    const had = typeof chrome.permissions?.contains === 'function'
+      ? await Promise.resolve(chrome.permissions.contains({ permissions: ['nativeMessaging'] })).catch(() => false)
+      : false;
+    const granted = await Promise.resolve(chrome.permissions.request({ permissions: ['nativeMessaging'] })).catch(() => false);
+    if (!had && granted && typeof chrome.runtime?.reload === 'function') {
+      const ping = await chrome.runtime.sendMessage({ target: 'background', action: 'pingHost' }).catch(() => null);
+      if (ping?.needsReload) {
+        const now = Date.now();
+        const local = await Promise.resolve(chrome.storage?.local?.get?.({ helperReloadedAt: 0 })).catch(() => ({}));
+        if (now - Number(local?.helperReloadedAt || 0) >= 30000) {
+          await Promise.resolve(chrome.storage?.local?.set?.({ reopenHelper: true, helperReloadedAt: now })).catch(() => {});
+          chrome.runtime.reload();
+          return;
+        }
+      }
+    }
   }
   const action = selected ? 'runSelection' : 'run';
   const res = await chrome.runtime

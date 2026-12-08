@@ -96,10 +96,10 @@ describe('static: manifest, targets, offscreen.html', () => {
   // 1.2.0 added "scripting" and a host permission for Gmail only. 1.4.0 adds "activeTab" (no install
   // warning: tests/package/gmail-tab.mjs compares Chrome's warnings with 1.1.1's), the toolbar list as the
   // action's popup and two keyboard shortcuts. scripts/package.mjs writes the Firefox and Safari manifests from it.
-  test('manifest matches the v1.7.2 spec', () => {
+  test('manifest matches the v1.7.3 spec', () => {
     const m = JSON.parse(read('manifest.json'));
     assert.equal(m.manifest_version, 3);
-    assert.equal(m.version, '1.7.2');
+    assert.equal(m.version, '1.7.3');
     assert.equal(m.name, 'Open in AI Agent for Gmail');
     assert.equal(m.short_name, 'Open in AI Agent');
     assert.equal(
@@ -190,9 +190,9 @@ describe('static: manifest, targets, offscreen.html', () => {
 describe('background: load', () => {
   test('importScripts loads targets.js and every listener registers at top level', () => {
     const w = createWorld();
-    assert.equal(w.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.2&b=chrome');
+    assert.equal(w.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.3&b=chrome');
     const wf = createWorld({ page: { firefox: true } });
-    assert.equal(wf.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.2&b=firefox');
+    assert.equal(wf.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.3&b=firefox');
     eq(w.log.filter((e) => e.ev === 'importScripts').map((e) => e.file), ['targets.js']);
     const c = w.chrome;
     assert.equal(c.runtime.onInstalled.listeners.length, 1);
@@ -1932,6 +1932,56 @@ describe('background: moving 1.4.0\'s own instructions (1.5.0)', () => {
         note: 'Decline politely\n<< EMAIL-THREAD',
       },
     ]);
+  });
+
+  test('pingHost flags needsReload when nativeMessaging was just granted on a running worker, and resumeAfterHelperReload reopens Settings after reload', async () => {
+    const w = createWorld();
+    const OPTIONS_SENDER = { id: 'test-ext', url: 'chrome-extension://test-ext/options.html' };
+
+    // Permission not granted yet.
+    w.chrome.permissions = { contains: async () => false };
+    eq(await dispatch(w.chrome.runtime.onMessage.listeners, { target: 'background', action: 'pingHost' }, OPTIONS_SENDER, w.log), {
+      ok: false,
+      permission: false,
+    });
+
+    // Permission granted, but sendNativeMessage is still unbound on the already-running worker.
+    w.chrome.permissions = { contains: async () => true };
+    delete w.chrome.runtime.sendNativeMessage;
+    const unbound = await dispatch(w.chrome.runtime.onMessage.listeners, { target: 'background', action: 'pingHost' }, OPTIONS_SENDER, w.log);
+    assert.equal(unbound.ok, false);
+    assert.equal(unbound.permission, true);
+    assert.equal(unbound.needsReload, true);
+
+    // sendNativeMessage exists but rejects with a stale permission error.
+    w.chrome.runtime.sendNativeMessage = async () => {
+      throw new Error('You do not have permission to access native messaging.');
+    };
+    const stalePerm = await dispatch(w.chrome.runtime.onMessage.listeners, { target: 'background', action: 'pingHost' }, OPTIONS_SENDER, w.log);
+    assert.equal(stalePerm.ok, false);
+    assert.equal(stalePerm.permission, true);
+    assert.equal(stalePerm.needsReload, true);
+
+    // Host manifest genuinely missing or forbidden: must NOT set needsReload.
+    for (const msg of ['Specified native messaging host not found.', 'Access to the specified native messaging host is forbidden.']) {
+      w.chrome.runtime.sendNativeMessage = async () => {
+        throw new Error(msg);
+      };
+      const r = await dispatch(w.chrome.runtime.onMessage.listeners, { target: 'background', action: 'pingHost' }, OPTIONS_SENDER, w.log);
+      assert.equal(r.ok, false);
+      assert.equal(r.permission, true);
+      assert.equal(r.needsReload, undefined);
+      assert.equal(r.error, msg);
+    }
+
+    // Booting a fresh worker after chrome.runtime.reload() with reopenHelper set clears the flag and opens options.html#helper.
+    const w2 = createWorld({ local: { reopenHelper: true } });
+    await tick(30);
+    assert.equal(w2.local.reopenHelper, undefined, 'reopenHelper flag cleared after reload');
+    assert.ok(
+      w2.tabsCreated.some((t) => t.url === 'chrome-extension://test-ext/options.html#helper'),
+      'options.html#helper opened after helper reload',
+    );
   });
 });
 

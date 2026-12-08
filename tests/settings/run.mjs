@@ -1684,6 +1684,53 @@ await scenario('P07 toolbar list: fits 320 px in light and dark with the longest
   await send('Page.navigate', { url: 'about:blank' });
 });
 
+await scenario('P10 companion helper: auto-reloads once on newly granted nativeMessaging when worker is stale, guards against reload loops, and shows distinct host errors', async (check) => {
+  const baseEnv = {
+    version: '1.7.3',
+    optionalPermissions: ['nativeMessaging'],
+    permissions: { contains: true, request: true },
+  };
+  // Stale service worker after grant: clicking Enable companion helper saves reopenHelper and calls chrome.runtime.reload().
+  await open('real', { targets: ['antigravity'] }, {
+    env: { ...baseEnv, runReplies: { pingHost: { ok: false, permission: true, needsReload: true, error: 'Native messaging is not supported in this browser.' } } },
+  });
+  await sleep(60);
+  const initialStatus = await evaluate(`document.getElementById('helper-status').textContent`);
+  check(initialStatus.includes('Reload Open in AI Agent once on chrome://extensions'), 'on load with needsReload: tells user to reload extension instead of re-running install.mjs', initialStatus);
+  check((await evaluate(`window.__log.reloads`)) === 0, 'does not auto-reload on passive page load');
+  await click(`document.getElementById('enable-helper')`);
+  await sleep(60);
+  const afterClick = await evaluate(`({ reloads: window.__log.reloads, localSets: window.__log.localSets })`);
+  check(afterClick.reloads === 1 && afterClick.localSets.some((s) => s.reopenHelper === true && typeof s.helperReloadedAt === 'number'), 'clicking Enable companion helper triggers a single reload and sets reopenHelper', afterClick);
+
+  // Within the 30-second cooldown, a second click does NOT loop reloads.
+  await open('real', { targets: ['antigravity'] }, {
+    env: {
+      ...baseEnv,
+      local: { helperReloadedAt: Date.now() },
+      runReplies: { pingHost: { ok: false, permission: true, needsReload: true, error: 'Native messaging is not supported in this browser.' } },
+    },
+  });
+  await sleep(60);
+  await click(`document.getElementById('enable-helper')`);
+  await sleep(60);
+  check((await evaluate(`window.__log.reloads`)) === 0, 'recent helperReloadedAt prevents reload loop');
+
+  // Distinct errors for forbidden vs exited vs host not found.
+  for (const [error, expectSub] of [
+    ['Access to the specified native messaging host is forbidden.', 'blocked this extension ID'],
+    ['Native host has exited.', 'exited before replying'],
+    ['Specified native messaging host not found.', 'to finish connecting.'],
+  ]) {
+    await open('real', { targets: ['antigravity'] }, {
+      env: { ...baseEnv, runReplies: { pingHost: { ok: false, permission: true, error } } },
+    });
+    await sleep(60);
+    const status = await evaluate(`document.getElementById('helper-status').textContent`);
+    check(status.includes(expectSub), `error "${error}" renders distinct guidance`, status);
+  }
+});
+
 // ---------- screenshots ----------
 async function shoot(file, { width, scheme, variant = 'real', seed = {}, prep, chunk = 900, env = {} }) {
   await open(variant, seed, { width, height: 900, scheme, env });

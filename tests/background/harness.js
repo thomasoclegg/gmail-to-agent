@@ -194,6 +194,12 @@ function createWorld(opts = {}) {
       log.push({ ev: 'storage.local.set', items: clone(items) });
       return maybeCb(tick(jitter()), cb);
     },
+    remove: (keys, cb) => {
+      const list = Array.isArray(keys) ? keys : [keys];
+      for (const k of list) delete world.local[k];
+      log.push({ ev: 'storage.local.remove', keys: clone(list) });
+      return maybeCb(tick(jitter()), cb);
+    },
   };
   const sync = {
     get: (keys, cb) => maybeCb(tick(jitter()).then(() => getFrom(keys)), cb),

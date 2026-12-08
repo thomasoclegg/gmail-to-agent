@@ -137,7 +137,7 @@ function tile(target, groupNote) {
     toggle(target.id, button);
     if (turningOn && target.via === 'host' && typeof chrome.permissions?.request === 'function' && chrome.runtime?.getManifest?.()?.optional_permissions?.includes('nativeMessaging')) {
       Promise.resolve(chrome.permissions.request({ permissions: ['nativeMessaging'] }))
-        .then(() => refreshHelperStatus())
+        .then((granted) => refreshHelperStatus({ allowReload: !!granted }))
         .catch(() => {});
     }
   });
@@ -1072,7 +1072,32 @@ $('autofill-tile').addEventListener('click', async () => {
   if (granted) flashSaved($('prompts-saved'));
 });
 
-async function refreshHelperStatus() {
+async function reloadForHelper() {
+  if (typeof chrome.runtime?.reload !== 'function') return false;
+  const now = Date.now();
+  const local = await Promise.resolve(chrome.storage?.local?.get?.({ helperReloadedAt: 0 })).catch(() => ({}));
+  if (now - Number(local?.helperReloadedAt || 0) < 30000) return false;
+  await Promise.resolve(chrome.storage?.local?.set?.({ reopenHelper: true, helperReloadedAt: now })).catch(() => {});
+  chrome.runtime.reload();
+  return true;
+}
+
+function helperErrorLine(res, cmdText, winOs) {
+  const shell = winOs ? 'PowerShell' : 'Terminal';
+  const err = String(res?.error || '');
+  if (res?.needsReload) {
+    return 'Browser permission granted. Reload Open in AI Agent once on chrome://extensions to finish connecting.';
+  }
+  if (/forbidden/i.test(err)) {
+    return `Browser permission granted, but Chrome blocked this extension ID from the companion helper. Re-run ${cmdText} in ${shell}.`;
+  }
+  if (/exited|communicating/i.test(err)) {
+    return `Browser permission granted, but the companion helper exited before replying. Re-run ${cmdText} in ${shell}.`;
+  }
+  return `Browser permission granted. Run ${cmdText} in ${shell} to finish connecting.`;
+}
+
+async function refreshHelperStatus({ allowReload = false } = {}) {
   const manifest = chrome.runtime?.getManifest?.();
   if (manifest && !manifest.permissions?.includes('nativeMessaging') && !manifest.optional_permissions?.includes('nativeMessaging')) {
     if ($('helper-box')) $('helper-box').hidden = true;
@@ -1101,7 +1126,8 @@ async function refreshHelperStatus() {
     return;
   }
   if (!res?.ok) {
-    $('helper-status').textContent = `Browser permission granted. Run ${cmdText} in ${winOs ? 'PowerShell' : 'Terminal'} to finish connecting.`;
+    if (allowReload && res?.needsReload && (await reloadForHelper())) return;
+    $('helper-status').textContent = helperErrorLine(res, cmdText, winOs);
     return;
   }
   const found = Object.entries(res.agents || {})
@@ -1113,10 +1139,11 @@ async function refreshHelperStatus() {
 }
 
 $('enable-helper').addEventListener('click', async () => {
+  let granted = false;
   if (typeof chrome.permissions?.request === 'function') {
-    await Promise.resolve(chrome.permissions.request({ permissions: ['nativeMessaging'] })).catch(() => false);
+    granted = !!(await Promise.resolve(chrome.permissions.request({ permissions: ['nativeMessaging'] })).catch(() => false));
   }
-  await refreshHelperStatus();
+  await refreshHelperStatus({ allowReload: granted });
 });
 
 // ---- Gmail's toolbar button ----

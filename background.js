@@ -41,12 +41,16 @@ const hasNativeHostPermission = async () =>
 const hasAutoFillPermission = (id) => (AUTOFILL_HOSTS[id] ? hasPermission({ origins: [AUTOFILL_HOSTS[id]] }) : Promise.resolve(false));
 
 async function callNativeHost(payload) {
-  if (typeof chrome.runtime?.sendNativeMessage !== 'function') return { ok: false, error: 'Native messaging is not supported in this browser.' };
+  if (typeof chrome.runtime?.sendNativeMessage !== 'function') {
+    return { ok: false, needsReload: true, error: 'Native messaging is not supported in this browser.' };
+  }
   try {
     const res = await chrome.runtime.sendNativeMessage(NATIVE_HOST, payload);
     return res && typeof res === 'object' ? res : { ok: false, error: 'Empty reply from companion helper.' };
   } catch (e) {
-    return { ok: false, error: e?.message || String(e) };
+    const error = e?.message || String(e);
+    const needsReload = /do not have permission|permission.*native/i.test(error);
+    return { ok: false, ...(needsReload ? { needsReload: true } : {}), error };
   }
 }
 
@@ -149,6 +153,20 @@ chrome.runtime.onStartup.addListener(() => {
   rebuildMenus();
   migratePrompts().catch((e) => console.warn('Prompts:', e));
 });
+
+// After options.js or popup.js reloads the extension to activate newly granted optional nativeMessaging,
+// reopen Settings on the helper section and re-inject content scripts into open Gmail tabs.
+function resumeAfterHelperReload() {
+  Promise.resolve(chrome.storage?.local?.get?.({ reopenHelper: false }))
+    .then(async (s) => {
+      if (!s?.reopenHelper) return;
+      await Promise.resolve(chrome.storage.local.remove?.('reopenHelper')).catch(() => {});
+      await injectIntoGmailTabs().catch(() => {});
+      await chrome.tabs.create({ url: chrome.runtime.getURL('options.html#helper') }).catch(() => {});
+    })
+    .catch(() => {});
+}
+resumeAfterHelperReload();
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync' && changes.targets) rebuildMenus();

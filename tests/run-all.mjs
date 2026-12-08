@@ -26,7 +26,7 @@ const SUITES = [
     what: 'background.js (as a Chrome service worker and as a Firefox or Safari background page), offscreen.js and the manifests scripts/package.mjs writes, in Node vm (node:test)',
     args: ['--test', '--test-reporter=spec', path.join('tests', 'background', 'background.test.js')],
     unit: 'tests',
-    min: 121,
+    min: 124,
     count: (out) => {
       const pass = out.match(/^\S*\s*pass (\d+)\s*$/m);
       const tests = out.match(/^\S*\s*tests (\d+)\s*$/m);
@@ -46,7 +46,7 @@ const SUITES = [
     what: 'options.html and the toolbar list (popup.html) in headless Chrome over the DevTools Protocol',
     args: [path.join('tests', 'settings', 'run.mjs')],
     unit: 'scenarios',
-    min: 44,
+    min: 45,
     count: scenarioCount,
   },
 ];
