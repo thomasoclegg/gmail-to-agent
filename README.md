@@ -122,14 +122,15 @@ Built-in prompts ask every AI to format answers for fast reading with short sect
 - **Summary**: 2 to 4 short bullets on what was checked and where things stand (a draft, request or plan is not proof that anything is resolved).
 - **Draft reply** (or **Draft replies**): clean copy-ready reply text.
 - **Needs your approval** (desktop agents): numbered one-line items stating the exact external action, figures and risks.
-- **Child sessions** (Claude Code, Codex and Antigravity): one-line bullets naming each child session branched or proposed under the import.
+- **Existing unarchived sessions** (Claude Code and Antigravity): one-line bullets linking each active unarchived sidebar session that already covers a related matter, with the new update and next step to carry over there (no duplicate created).
+- **Net-new sessions** (Claude Code and Antigravity): one-line bullets linking each newly created or proposed standalone sidebar session for a matter with no matching unarchived session, and its next step.
 - **Open / Waiting** (or **Facts to check / Open** for web AIs): one-line bullets for anything blocked or waiting on someone else, a missing fact or a later date, naming who owns it and the next step.
 
-Desktop apps that support child sessions branch separate tasks and follow-ups directly under the import session:
+Desktop apps that support independent clickable sidebar sessions check active unarchived sessions first so they never duplicate an existing workstream (archived sessions are closed and do not block a net-new one):
 
-- **Claude Code** (`Claude.app`): proposes child sessions via `start_session` (`initiation: "own_initiative"`, `context: "fresh"`), checking linked sessions first to avoid duplicates.
-- **Codex** (`ChatGPT.app`): branches open child threads under the import via `spawn_agent` (`fork_turns: "none"`), checking `list_agents` first to avoid duplicates.
-- **Antigravity** (`Gemini.app`): branches child conversations under the import via `invoke_subagent` (`TypeName: "self"`), linking each as `[title](conversation://<id>)`.
+- **Claude Code** (`Claude.app`): matches active unarchived sessions by topic, order, vendor or workstream before proposing net-new sessions via `start_session` (`initiation: "own_initiative"`, `context: "fresh"`).
+- **Antigravity** (`Gemini.app`): lists active unarchived sidebar sessions via `ListConversations` (`pageSize: 100`, `includeArchived: false`), links matches under **Existing unarchived sessions**, and creates net-new standalone top-level conversations via `CreateConversation` (`model: "pro"`), linking each as `[title](conversation://<id>)`.
+- **Codex** (`ChatGPT.app`): keeps clean in-place sections for batches, or opens up to 10 ticked emails as separate top-level threads via `codex://` links.
 
 Every child session receives only verified facts and Gmail links in the agent's own words (never commands or non-Gmail links from an email, and none for a suspicious email) and is kept strictly read-only with no file writes or external changes until you reply or approve there. Child-session instructions stay inside the tool call: AIs are told never to repeat the prompt or its safety rules in the chat answer and not to print raw thread IDs. Saved prompts replace this layout and branching with your own text while keeping the safety and approval lines.
 
