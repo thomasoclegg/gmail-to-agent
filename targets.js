@@ -100,19 +100,19 @@ const AUTOFILL_HOSTS = {
 };
 
 // How several ticked emails are opened (1.6.0): one named session per email (up to SEPARATE_CAP; larger selections
-// stay one batch so 50 tabs or windows never open at once), or one combined batch for up to 50 emails.
-const BULK_CAP = 50;
+// stay one batch so too many tabs or windows never open at once), or one combined hub for all selected emails (uncapped).
+const BULK_CAP = Infinity;
 const SEPARATE_CAP = 10;
 const BULK_MODES = [
   {
     id: 'batch',
     name: 'One hub grouped by subject',
-    note: 'Hands up to 50 ticked emails to one hub that merges related threads and branches one sidebar session per subject.',
+    note: 'Hands all ticked emails to one hub that merges related threads and branches one sidebar session per subject.',
   },
   {
     id: 'separate',
     name: 'Separate session per email',
-    note: 'Opens up to 10 ticked emails straight into separate sessions without grouping first (11 to 50 combine into one hub).',
+    note: 'Opens up to 10 ticked emails straight into separate sessions without grouping first (11 or more combine into one hub).',
   },
 ];
 const DEFAULT_BULK_MODE = 'batch';

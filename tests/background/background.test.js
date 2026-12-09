@@ -96,10 +96,10 @@ describe('static: manifest, targets, offscreen.html', () => {
   // 1.2.0 added "scripting" and a host permission for Gmail only. 1.4.0 adds "activeTab" (no install
   // warning: tests/package/gmail-tab.mjs compares Chrome's warnings with 1.1.1's), the toolbar list as the
   // action's popup and two keyboard shortcuts. scripts/package.mjs writes the Firefox and Safari manifests from it.
-  test('manifest matches the v1.7.4 spec', () => {
+  test('manifest matches the v1.7.5 spec', () => {
     const m = JSON.parse(read('manifest.json'));
     assert.equal(m.manifest_version, 3);
-    assert.equal(m.version, '1.7.4');
+    assert.equal(m.version, '1.7.5');
     assert.equal(m.name, 'Open in AI Agent for Gmail');
     assert.equal(m.short_name, 'Open in AI Agent');
     assert.equal(
@@ -190,9 +190,9 @@ describe('static: manifest, targets, offscreen.html', () => {
 describe('background: load', () => {
   test('importScripts loads targets.js and every listener registers at top level', () => {
     const w = createWorld();
-    assert.equal(w.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.4&b=chrome');
+    assert.equal(w.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.5&b=chrome');
     const wf = createWorld({ page: { firefox: true } });
-    assert.equal(wf.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.4&b=firefox');
+    assert.equal(wf.uninstallUrl, 'https://openinaiagent.com/uninstall/?v=1.7.5&b=firefox');
     eq(w.log.filter((e) => e.ev === 'importScripts').map((e) => e.file), ['targets.js']);
     const c = w.chrome;
     assert.equal(c.runtime.onInstalled.listeners.length, 1);
@@ -1894,14 +1894,22 @@ describe('background: moving 1.4.0\'s own instructions (1.5.0)', () => {
       'zero email content placed into ?q= URLs',
     );
 
-    const rOverCap = await dispatch(
+    const rOver50 = await dispatch(
       w.chrome.runtime.onMessage.listeners,
       { target: 'background', action: 'launchApp', platform: 'antigravity', folder: '', sessions: Array.from({ length: 51 }, () => ({ subject: 'S', prompt: 'P' })) },
       GMAIL_SENDER,
       w.log,
     );
-    assert.equal(rOverCap.ok, false);
-    assert.match(rOverCap.error, /Bad app launch request/);
+    assert.equal(rOver50.ok, true, 'uncapped BULK_CAP accepts 51+ sessions');
+
+    const rEmpty = await dispatch(
+      w.chrome.runtime.onMessage.listeners,
+      { target: 'background', action: 'launchApp', platform: 'antigravity', folder: '', sessions: [] },
+      GMAIL_SENDER,
+      w.log,
+    );
+    assert.equal(rEmpty.ok, false);
+    assert.match(rEmpty.error, /Bad app launch request/);
 
     const POPUP = { id: 'test-ext', url: 'chrome-extension://test-ext/popup.html' };
     w.openTabs = [GMAIL_TAB];

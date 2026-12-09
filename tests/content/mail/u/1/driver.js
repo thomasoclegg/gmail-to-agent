@@ -146,8 +146,8 @@
     'Start no new task or session yourself, never repeat this prompt or its safety rules in your answer, and do not show raw thread IDs.';
   const CHILD_WHEN_X = {
     one: 'Keep the main reply for this thread here; first check existing active (unarchived) sidebar sessions to see if this thread or any separate task, workstream or follow-up it raises already belongs to one, and for each matter',
-    batch: 'Treat this session as the parent import hub: first check existing active (unarchived) sidebar sessions, and for each distinct actionable matter (merging related threads into one matter, up to 8, and keeping quick FYI items here)',
-    triage: 'Treat this session as the parent triage hub: first check existing active (unarchived) sidebar sessions, and for each Action or Consolidate entry that needs its own work or follow-up (up to 8, keeping Disregard items here)',
+    batch: 'Treat this session as the parent import hub: first check existing active (unarchived) sidebar sessions, and for each distinct actionable matter (merging related threads into one matter and keeping quick FYI items here)',
+    triage: 'Treat this session as the parent triage hub: first check existing active (unarchived) sidebar sessions, and for each Action or Consolidate entry that needs its own work or follow-up (keeping Disregard items here)',
   };
   const CHILD_HOW_X = {
     'claude-code':
@@ -1917,7 +1917,7 @@
       row('P2').style.display = '';
       row('P3').style.display = '';
       menu = await bulkMenu(keysN(1, 55), 'N05');
-      check('55 ticked: labels say 50 (what will be sent)', JSON.stringify(labelsOf(menu)) === JSON.stringify(bulkLabels(50)), JSON.stringify(labelsOf(menu).slice(0, 2)));
+      check('55 ticked: uncapped, labels say all 55', JSON.stringify(labelsOf(menu)) === JSON.stringify(bulkLabels(55)), JSON.stringify(labelsOf(menu).slice(0, 2)));
       await setSettings({ targets: ['codex', 'gemini'] });
       menu = await bulkMenu(['P1', 'P2', 'P4'], 'P4');
       check('only the targets chosen in settings, with N', JSON.stringify(labelsOf(menu)) === JSON.stringify(['Open 3 in Codex', 'Ask Gemini about 3 emails']), JSON.stringify(labelsOf(menu)));
@@ -1950,59 +1950,60 @@
       await setSettings({ folder: '' });
     });
 
-    await scenario('22', 'Bulk desktop caps: first 50 of 55 in list order with a toast; 300-character subjects cut to 80; under 14,336 even with a huge mailbox, and refused with a note past it', async (check) => {
-      for (const [agent, label] of [['claude-code', 'Open 50 in Claude Code'], ['codex', 'Open 50 in Codex']]) {
+    await scenario('22', 'Bulk desktop uncapped selection: all 55 in list order with no cap toast; 300-character subjects cut to 80; under 14,336 even with a huge mailbox, and refused with a note past it', async (check) => {
+      for (const [agent, label] of [['claude-code', 'Open 55 in Claude Code'], ['codex', 'Open 55 in Codex']]) {
         const marks = { l: M.launches.length, toast: toasts.length };
         await bulkMenu(keysN(1, 55), 'N55');
         clickOurItem(label);
         await sleepD(200);
         const p = decodePrompt(M.launches.slice(marks.l)[0]?.href) || '';
         const lines = p.split('\n').filter((x) => /^\d+\. /.test(x));
-        check(`${agent}: 50 thread lines, N01..N50 in order (N51..N55 left out)`, lines.length === 50 && keysN(1, 50).every((k, i) => lines[i].startsWith(`${i + 1}. `) && lines[i].includes(P(k).id)) && !keysN(51, 55).some((k) => p.includes(P(k).id)), `${lines.length} lines`);
-        check(`${agent}: toast "Using the first 50 of 55 selected."`, toastTexts(marks.toast).includes('Using the first 50 of 55 selected.'), JSON.stringify(toastTexts(marks.toast)));
-        check(`${agent}: prompt equals the oracle and is under 14,336 characters`, p === expectBulkDesktop(agent, keysN(1, 50)) && p.length <= 14336, `${p.length} chars; ${diff(p, expectBulkDesktop(agent, keysN(1, 50)))}`);
+        check(`${agent}: all 55 thread lines, N01..N55 in order`, lines.length === 55 && keysN(1, 55).every((k, i) => lines[i].startsWith(`${i + 1}. `) && lines[i].includes(P(k).id)), `${lines.length} lines`);
+        check(`${agent}: no cap toast when 55 are selected`, !toastTexts(marks.toast).some((t) => t.startsWith('Using the first')), JSON.stringify(toastTexts(marks.toast)));
+        const want55 = expectBulkDesktop(agent, keysN(1, 55));
+        check(`${agent}: prompt is under 14,336 characters with all 55 IDs and approval last (shortening subjects only when needed)`, p.length <= 14336 && p.endsWith(agent === 'codex' ? `${CODEX_LIMIT_LINE} ${APPROVAL_LINE}` : APPROVAL_LINE) && (want55.length <= 14336 ? p === want55 : lines.length === 55), `${p.length} chars; oracle ${want55.length}`);
         await sleepD(6500); // let the toast hide, so the next identical one shows as new
         if (agent === 'claude-code') {
           const subs = lines.map((x) => x.replace(/^\d+\. /, '').split(' | Thread ID')[0]);
-          check('each 300-character subject is cut to at most 80 on a word boundary', subs.every((x, i) => x.length <= 80 && x.length > 40 && P(keysN(1, 50)[i]).subject.replace(/^N\d\d Re: /, '').length > 0 && oracleSubject(P(keysN(1, 50)[i]).subject) === x), subs[0]);
+          check('each 300-character subject is cut to fit under 14,336 (at most 60 when 55 exceed 14,336 at 80)', subs.every((x) => x.length <= 60 && x.length > 30), subs[0]);
         }
       }
-      // The longest real address (254 characters) with the built-in task: every subject whole at 80, within the cap.
+      // The longest real address (254 characters) with the built-in task: all 55 kept under 14,336.
       const savedTitle = document.title;
       const longest = `${'m'.repeat(242)}@example.com`;
       document.title = `Inbox (4) - ${longest} - ${ACCOUNT} Mail`;
-      for (const [agent, label] of [['claude-code', 'Open 50 in Claude Code'], ['codex', 'Open 50 in Codex']]) {
+      for (const [agent, label] of [['claude-code', 'Open 55 in Claude Code'], ['codex', 'Open 55 in Codex']]) {
         const marks = { l: M.launches.length };
         await bulkMenu(keysN(1, 55), 'N01');
         clickOurItem(label);
         await sleepD(200);
         const p = decodePrompt(M.launches.slice(marks.l)[0]?.href) || '';
-        const want = expectBulkDesktop(agent, keysN(1, 50)).replace(`Mailbox: ${MAILBOX}`, `Mailbox: ${longest}`);
-        check(`${agent}, 50 threads, the built-in task and a 254-character mailbox (the longest real address): the oracle${agent === 'claude-code' ? ', every subject whole at 80' : ''}, ${p.length} characters, under 14,336`, longest.length === 254 && p === want && p.length <= 14336, `${p.length}; ${diff(p, want)}`);
+        const lines254 = p.split('\n').filter((x) => /^\d+\. /.test(x));
+        const want = expectBulkDesktop(agent, keysN(1, 55)).replace(`Mailbox: ${MAILBOX}`, `Mailbox: ${longest}`);
+        check(`${agent}, 55 threads, the built-in task and a 254-character mailbox (the longest real address): ${p.length} characters, under 14,336, all 55 IDs kept`, longest.length === 254 && p.length <= 14336 && lines254.length === 55 && (want.length <= 14336 ? p === want : p.includes(`Mailbox: ${longest}`) && p.endsWith(agent === 'codex' ? `${CODEX_LIMIT_LINE} ${APPROVAL_LINE}` : APPROVAL_LINE)), `${p.length}; oracle ${want.length}`);
         await sleepD(6500);
       }
-      // A huge mailbox in the tab title: subjects shorten further so the prompt still fits.
+      // A huge mailbox in the tab title: subjects shorten or drop so all 55 IDs still fit under 14,336.
       document.title = `Inbox (4) - ${'m'.repeat(3000)}@example.com - ${ACCOUNT} Mail`;
       const marks = { l: M.launches.length };
       await bulkMenu(keysN(1, 55), 'N01');
-      clickOurItem('Open 50 in Claude Code');
+      clickOurItem('Open 55 in Claude Code');
       await sleepD(200);
       const p = decodePrompt(M.launches.slice(marks.l)[0]?.href) || '';
       const lines = p.split('\n').filter((x) => /^\d+\. /.test(x));
-      const subs = lines.map((x) => x.replace(/^\d+\. /, '').split('Thread ID')[0].replace(/ \| $/, ''));
-      check('huge mailbox: prompt at most 14,336 characters, all 50 IDs kept, subjects shortened below 80 (capped at 60) and kept, the approval sentence last', p.length <= 14336 && lines.length === 50 && keysN(1, 50).every((k) => p.includes(P(k).id)) && subs.every((x) => x.length <= 60 && x.length > 0) && p.endsWith(APPROVAL_LINE), `${p.length} chars; subjects ${Math.min(...subs.map((x) => x.length))} to ${Math.max(...subs.map((x) => x.length))}`);
+      check('huge mailbox: prompt at most 14,336 characters, all 55 IDs kept, subjects shortened or dropped to fit, the approval sentence last', p.length <= 14336 && lines.length === 55 && keysN(1, 55).every((k) => p.includes(P(k).id)) && p.endsWith(APPROVAL_LINE), `${p.length} chars`);
       await sleepD(6500);
       // 1.4.0: a prompt still over the cap with no subjects is never sent, since the apps would cut its end, the approval
       // sentence. Nothing opens and a note says so, for a batch (both agents) and for one thread.
       document.title = `Inbox (4) - ${'m'.repeat(14000)}@example.com - ${ACCOUNT} Mail`;
       const TOO_LONG = 'The prompt would be too long for the app, so nothing was opened. Tick fewer emails, or use Report a problem on the settings page.';
-      for (const [agent, label] of [['claude-code', 'Open 50 in Claude Code'], ['codex', 'Open 50 in Codex']]) {
+      for (const [agent, label] of [['claude-code', 'Open 55 in Claude Code'], ['codex', 'Open 55 in Codex']]) {
         const m2 = { l: M.launches.length, toast: toasts.length };
         await bulkMenu(keysN(1, 55), 'N01');
         clickOurItem(label);
         await sleepD(200);
         const seen = toastTexts(m2.toast);
-        check(`${agent}, 50 threads and a 14,012-character mailbox: refused, nothing opened, the note says so (and not the cap note over it)`, M.launches.length === m2.l && seen.at(-1) === TOO_LONG && !seen.includes('Using the first 50 of 55 selected.'), JSON.stringify(seen));
+        check(`${agent}, 55 threads and a 14,012-character mailbox: refused, nothing opened, the note says so`, M.launches.length === m2.l && seen.at(-1) === TOO_LONG, JSON.stringify(seen));
         await sleepD(9000);
       }
       G.clearSelection();
@@ -2114,35 +2115,34 @@
       check('no window.open or deep link from the page', M.opens.length === 0);
     });
 
-    // The batch is shared fairly, so all 50 threads fit;
-    // each cut thread keeps a quarter from its start and the rest from its end. No thread is left out at these sizes.
-    await scenario('25', 'Bulk caps: first 50 of 55 fetched; the 100,000 batch shared fairly (at most 6,000 a thread), so all 50 fit, each cut thread keeping its start and its newest text; cap and progress toasts', async (check) => {
+    // Uncapped bulk web: all 55 fetched, fair share keeps threads above SHARE_FLOOR (1,500) within 100,000, and lists any overflow by Gmail link.
+    await scenario('25', 'Bulk web uncapped selection: all 55 fetched (6 at once); 100,000 batch shared fairly with SHARE_FLOOR overflow listed by link; progress and final toasts without a 50-cap note', async (check) => {
       M.ik = 'a1b2c3d4e5';
-      const r = await bulkRun(keysN(1, 55), 'N02', 'Ask ChatGPT about 50 emails');
+      const r = await bulkRun(keysN(1, 55), 'N02', 'Ask ChatGPT about 55 emails');
       const f = M.fetches.slice(r.marks.fetches);
-      check('50 fetches, N01..N50 in order (N51..N55 never read), at most 6 at once', f.length === 50 && keysN(1, 50).every((k, i) => f[i].url.endsWith(P(k).id)) && M.maxInFlight === 6, `${f.length} fetches, max ${M.maxInFlight}`);
+      check('all 55 fetches, N01..N55 in order, at most 6 at once', f.length === 55 && keysN(1, 55).every((k, i) => f[i].url.endsWith(P(k).id)) && M.maxInFlight === 6, `${f.length} fetches, max ${M.maxInFlight}`);
       const p = r.prompt;
-      const blocksPart = p.slice(p.indexOf('<<<EMAIL THREAD 1 of 50'), p.lastIndexOf('>>>') + 3);
-      check('blocks together are at most 100,000 characters (and close to it)', blocksPart.length <= 100000 && blocksPart.length > 98000, blocksPart.length);
+      const blocksPart = p.slice(p.indexOf('<<<EMAIL THREAD 1 of 55'), p.lastIndexOf('>>>') + 3);
+      check('blocks together are at most 100,000 characters (and close to it)', blocksPart.length <= 100000 && blocksPart.length > 95000, blocksPart.length);
       const opens = p.split('\n').filter((x) => x.startsWith('<<<EMAIL THREAD'));
-      check('all 50 blocks, numbered 1..50 "of 50", in order; no "Left out for space" line', opens.length === 50 && opens.every((x, i) => x === `<<<EMAIL THREAD ${i + 1} of 50`) && !p.includes('Left out for space'), `${opens.length} blocks`);
-      // Independent oracle: every thread is longer than its share, so each gets an equal share of the room the blocks leave.
-      const keys = keysN(1, 50);
-      // The subject as the row shows it (one line, trimmed), as rowThread reads it.
+      const kept = opens.length;
+      check('blocks are numbered 1..kept "of 55" in order, and any threads past SHARE_FLOOR appear under Left out for space by link', kept >= 50 && kept <= 55 && opens.every((x, i) => x === `<<<EMAIL THREAD ${i + 1} of 55`) && (kept === 55 ? !p.includes('Left out for space') : p.includes(`Left out for space: thread ${kept + 1} (`)), `${kept} blocks`);
+      const keys = keysN(1, 55);
       const heads = keys.map((k) => `Subject: ${P(k).subject.replace(/\s+/g, ' ').trim()}\nGmail link: ${link(P(k).id)}\n`);
       const texts = keys.map((k) => printViewText(P(k).subject, P(k).messages));
-      const frames = heads.reduce((sum, h, i) => sum + block(i + 1, 50, h).length, 0) + 2 * 49;
-      const share = Math.floor((100000 - frames) / 50);
-      check(`each thread is longer than its share (${share}), and the share is between 1,500 and 6,000`, texts.every((x) => x.length > share) && share >= 1500 && share <= 6000, share);
-      const want = [BULK_CHAT_INTRO(50), '', `Mailbox: ${MAILBOX}`, 'Note: these are the first 50 of the 55 emails I selected.', '', keys.map((k, i) => block(i + 1, 50, heads[i] + oracleCapThread(texts[i], share))).join('\n\n')].join('\n');
-      check('prompt equals the oracle exactly (fair share, head and tail)', p === want, diff(p, want));
-      check('every thread keeps its sender line, the middle marker and the end of its newest text', keys.every((k, i) => {
-        const b = p.slice(p.indexOf(`<<<EMAIL THREAD ${i + 1} of 50`), p.indexOf(`EMAIL THREAD ${i + 1}>>>`));
+      const frames = heads.slice(0, kept).reduce((sum, h, i) => sum + block(i + 1, 55, h).length, 0) + 2 * (kept - 1);
+      const share = Math.floor((100000 - frames) / kept);
+      check(`each kept thread is longer than its share (${share}), and the share is between 1,500 and 6,000`, texts.slice(0, kept).every((x) => x.length > share) && share >= 1500 && share <= 6000, share);
+      const leftOutLine = kept < 55 ? ['', `Left out for space: ${keys.slice(kept).map((k, i) => `thread ${kept + i + 1} (${link(P(k).id)})`).join(', ')}.`] : [];
+      const want = [BULK_CHAT_INTRO(55), '', `Mailbox: ${MAILBOX}`, '', keys.slice(0, kept).map((k, i) => block(i + 1, 55, heads[i] + oracleCapThread(texts[i], share))).join('\n\n'), ...leftOutLine].join('\n');
+      check('prompt equals the oracle exactly (fair share, head and tail, plus any link-only overflow)', p === want, diff(p, want));
+      check('every kept thread keeps its sender line, the middle marker and the end of its newest text', keys.slice(0, kept).every((k, i) => {
+        const b = p.slice(p.indexOf(`<<<EMAIL THREAD ${i + 1} of 55`), p.indexOf(`EMAIL THREAD ${i + 1}>>>`));
         return b.includes(`\nSender ${i + 1} <s${i + 1}@bulk.test>`) && b.includes('[truncated: the middle of this thread is left out]') && b.includes(texts[i].slice(-200));
       }));
       const toastsSeen = toastTexts(r.marks.toast);
-      check('first toast says the cap and the progress', toastsSeen[0] === 'Using the first 50 of 55 selected. Reading 1 of 50 emails...', toastsSeen[0]);
-      check('final toast names the cap and the 50 copied', toastsSeen.at(-1) === `Using the first 50 of 55 selected. Copied 50 emails. Opening ChatGPT: press ${EXPECT_PASTE}, then Enter.`, toastsSeen.at(-1));
+      check('first toast shows uncapped progress (no 50-cap prefix)', toastsSeen[0] === 'Reading 1 of 55 emails...', toastsSeen[0]);
+      check('final toast names copied count with no 50-cap prefix', toastsSeen.at(-1) === (kept < 55 ? `Copied ${kept} of 55 emails (${55 - kept} left out for space). Opening ChatGPT: press ${EXPECT_PASTE}, then Enter.` : `Copied 55 emails. Opening ChatGPT: press ${EXPECT_PASTE}, then Enter.`), toastsSeen.at(-1));
       check('ChatGPT hand-off', r.msg?.platform === 'chatgpt');
     });
 
@@ -2333,7 +2333,7 @@
       return { msg, marks, labels, prompt: msg?.prompt || '' };
     }
 
-    await scenario('50', "Gmail's toolbar button with ticked rows: Send N to AI (50 at most); its menu has the bulk labels; a pick hands over the ticked rows as the row menu does", async (check) => {
+    await scenario('50', "Gmail's toolbar button with ticked rows: Send N to AI (uncapped); its menu has the bulk labels; a pick hands over the ticked rows as the row menu does", async (check) => {
       await setSettings({ targets: ALL, folder: '' });
       G.clearSelection();
       closeGmailMenu();
@@ -2345,7 +2345,7 @@
       G.clearSelection();
       G.select(keysN(1, 55));
       await sleepD(300);
-      check('55 ticked: "Send 50 to AI" (what will go)', visibleTb()[0]?.textContent === 'Send 50 to AI', visibleTb()[0]?.textContent);
+      check('55 ticked: "Send 55 to AI" (uncapped)', visibleTb()[0]?.textContent === 'Send 55 to AI', visibleTb()[0]?.textContent);
       G.clearSelection();
       G.select(['P1', 'P5']);
       await sleepD(300);
@@ -2383,27 +2383,25 @@
       }
     });
 
-    await scenario('53', 'Triage unread caps at 50 with the cap note in the toast and the prompt (first 50 of the unread on this page of the list, in list order)', async (check) => {
+    await scenario('53', 'Triage unread is uncapped for all unread rows on this page of the list (58 unread), in list order', async (check) => {
       keysN(1, 55).forEach((k) => row(k).classList.add('zE'));
+      const all58 = [...keysN(1, 55), ...UKEYS];
       try {
-        const r = await toolbarRun('Ask ChatGPT about 50 emails');
+        const r = await toolbarRun('Ask ChatGPT about 58 emails');
         const f = M.fetches.slice(r.marks.fetches);
-        check('50 print views, N01..N50 (the first unread in list order)', f.length === 50 && keysN(1, 50).every((k, i) => f[i].url.endsWith(P(k).id)), f.length);
+        check('all 58 print views fetched in list order', f.length === 58 && all58.every((k, i) => f[i].url.endsWith(P(k).id)), f.length);
         const seen = toastTexts(r.marks.toast);
-        check('first toast "Using the first 50 of 58 unread. Reading 1 of 50 emails..."', seen[0] === 'Using the first 50 of 58 unread. Reading 1 of 50 emails...', seen[0]);
-        check('final toast names the cap', seen.at(-1) === `Using the first 50 of 58 unread. Copied 50 emails. Opening ChatGPT: press ${EXPECT_PASTE}, then Enter.`, seen.at(-1));
-        check('the prompt is the triage prompt with the cap note under the mailbox', r.prompt.startsWith(`${TRIAGE_CHAT_INTRO(50)}\n\nMailbox: ${MAILBOX}\nNote: these are the first 50 of the 58 unread emails in this view.\n\n<<<EMAIL THREAD 1 of 50`), r.prompt.slice(0, 80));
+        check('first toast "Reading 1 of 58 emails..." (no 50-cap prefix)', seen[0] === 'Reading 1 of 58 emails...', seen[0]);
+        check('the prompt is the uncapped triage prompt for 58', r.prompt.startsWith(`${TRIAGE_CHAT_INTRO(58)}\n\nMailbox: ${MAILBOX}\n\n<<<EMAIL THREAD 1 of 58`), r.prompt.slice(0, 120));
         await sleepD(9000);
-        const d = await toolbarRun('Open 50 in Codex');
+        const d = await toolbarRun('Open 58 in Codex');
         const p = decodePrompt(M.launches.slice(d.marks.l)[0]?.href) || '';
-        check('Codex: 50 thread lines and the toast "Using the first 50 of 58 unread."', p.split('\n').filter((x) => /^\d+\. .*Thread ID: /.test(x)).length === 50 && toastTexts(d.marks.toast).includes('Using the first 50 of 58 unread.'), JSON.stringify(toastTexts(d.marks.toast)));
+        check('Codex: all 58 thread lines and no cap toast', p.split('\n').filter((x) => /^\d+\. .*Thread ID: /.test(x)).length === 58 && !toastTexts(d.marks.toast).some((t) => t.startsWith('Using the first')), JSON.stringify(toastTexts(d.marks.toast)));
         await sleepD(6500);
-        // The longest built-in desktop prompt for Triage unread (1.4.0: the hand-off sentence included): 50 threads with
-        // every subject whole at 80, within the apps' limit.
-        const c = await toolbarRun('Open 50 in Claude Code');
+        const c = await toolbarRun('Open 58 in Claude Code');
         const pc = decodePrompt(M.launches.slice(c.marks.l)[0]?.href) || '';
-        const wantC = expectTriageDesktop('claude-code', keysN(1, 50));
-        check(`Claude Code: exactly the triage oracle for 50, every subject whole at 80, ${pc.length} characters, under 14,336`, pc === wantC && pc.length <= 14336, `${pc.length}; ${diff(pc, wantC)}`);
+        const wantC = expectTriageDesktop('claude-code', all58);
+        check(`Claude Code: exactly the triage oracle for 58, every subject whole at 80, ${pc.length} characters, under 14,336`, pc === wantC && pc.length <= 14336, `${pc.length}; ${diff(pc, wantC)}`);
       } finally {
         keysN(1, 55).forEach((k) => row(k).classList.remove('zE'));
       }
@@ -2488,12 +2486,12 @@
       check('the web prompts hold nothing of the desktop instructions', !r.prompt.includes(OWN_B));
       await sleepD(6500); // let the toasts hide
 
-      // PROMPT_CAP at 50 threads (BULK_CAP) with the most text allowed.
+      // PROMPT_CAP at 50 threads with the most text allowed (4,000 chars), and 55 threads with a 2,012-char mailbox.
       const MOST = 'Check every fact first. '.repeat(200).slice(0, 4000).trimEnd();
       await setSettings({ desktopInstructions: `${MOST} ${'z'.repeat(50)}` });
       for (const agent of ['claude-code', 'codex']) {
         const marks = { l: M.launches.length };
-        await bulkMenu(keysN(1, 55), 'N55');
+        await bulkMenu(keysN(1, 50), 'N50');
         clickOurItem(agent === 'claude-code' ? 'Open 50 in Claude Code' : 'Open 50 in Codex');
         await sleepD(200);
         const p = decodePrompt(M.launches.slice(marks.l)[0]?.href) || '';
@@ -2509,13 +2507,13 @@
         for (const agent of ['claude-code', 'codex']) {
           const marks = { l: M.launches.length };
           await bulkMenu(keysN(1, 55), 'N01');
-          clickOurItem(agent === 'claude-code' ? 'Open 50 in Claude Code' : 'Open 50 in Codex');
+          clickOurItem(agent === 'claude-code' ? 'Open 55 in Claude Code' : 'Open 55 in Codex');
           await sleepD(200);
           const p = decodePrompt(M.launches.slice(marks.l)[0]?.href) || '';
           const lines = p.split('\n').filter((x) => /^\d+\. /.test(x));
           const subs = lines.map((x) => x.replace(/^\d+\. /, '').split('Thread ID')[0].replace(/ \| $/, ''));
-          check(`${agent}, 50 threads, 4,000 characters of your own text and a 2,012-character mailbox: under 14,336, all 50 IDs and links, your text whole, the approval sentence last, subjects shortened below 60`,
-            p.length <= 14336 && lines.length === 50 && keysN(1, 50).every((k) => p.includes(`Thread ID: ${P(k).id} | ${link(P(k).id)}`)) && p.includes(MOST) && p.endsWith(APPROVAL_LINE) && subs.every((x) => x.length < 60),
+          check(`${agent}, 55 threads, 4,000 characters of your own text and a 2,012-character mailbox: under 14,336, all 55 IDs and links, your text whole, the approval sentence last, subjects shortened below 60`,
+            p.length <= 14336 && lines.length === 55 && keysN(1, 55).every((k) => p.includes(`Thread ID: ${P(k).id} | ${link(P(k).id)}`)) && p.includes(MOST) && p.endsWith(APPROVAL_LINE) && subs.every((x) => x.length < 60),
             `${p.length} chars; longest subject ${Math.max(...subs.map((x) => x.length))}`);
           await sleepD(6500);
         }

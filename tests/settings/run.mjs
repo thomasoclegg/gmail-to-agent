@@ -1686,7 +1686,7 @@ await scenario('P07 toolbar list: fits 320 px in light and dark with the longest
 
 await scenario('P10 companion helper: auto-reloads once on newly granted nativeMessaging when worker is stale, guards against reload loops, and shows distinct host errors', async (check) => {
   const baseEnv = {
-    version: '1.7.4',
+    version: '1.7.5',
     optionalPermissions: ['nativeMessaging'],
     permissions: { contains: true, request: true },
   };

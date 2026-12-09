@@ -223,8 +223,8 @@ if (globalThis.vpaContentLoaded !== true) {
     'Start no new task or session yourself, never repeat this prompt or its safety rules in your answer, and do not show raw thread IDs.';
   const CHILD_WHEN = {
     one: 'Keep the main reply for this thread here; first check existing active (unarchived) sidebar sessions to see if this thread or any separate task, workstream or follow-up it raises already belongs to one, and for each matter',
-    batch: 'Treat this session as the parent import hub: first check existing active (unarchived) sidebar sessions, and for each distinct actionable matter (merging related threads into one matter, up to 8, and keeping quick FYI items here)',
-    triage: 'Treat this session as the parent triage hub: first check existing active (unarchived) sidebar sessions, and for each Action or Consolidate entry that needs its own work or follow-up (up to 8, keeping Disregard items here)',
+    batch: 'Treat this session as the parent import hub: first check existing active (unarchived) sidebar sessions, and for each distinct actionable matter (merging related threads into one matter and keeping quick FYI items here)',
+    triage: 'Treat this session as the parent triage hub: first check existing active (unarchived) sidebar sessions, and for each Action or Consolidate entry that needs its own work or follow-up (keeping Disregard items here)',
   };
   const CHILD_HOW = {
     'claude-code':
