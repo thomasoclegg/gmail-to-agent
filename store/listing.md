@@ -14,7 +14,7 @@ When the listing is live, paste its address into `STORES.chrome` at the top of t
 
 **Description:**
 
-Right-click one email or tick several in Gmail to open separate named sessions in Claude or ChatGPT, or launch local desktop agents such as Claude Code, Codex and Antigravity. Six more web chats and terminal agents are available in Settings, as shown in the screenshots and on the website. Triage up to 50 unread threads at once without marking them read. Runs locally on your computer: open source (MIT), no server, no account and no subscription.
+Right-click one email or tick several in Gmail to open separate named sessions in Claude or ChatGPT, or launch local desktop agents such as Claude Code, Codex and Antigravity. Six more web chats and terminal agents are available in Settings, as shown in the screenshots and on the website. Triage all unread threads on the page without marking them read. Runs locally on your computer: open source (MIT), no server, no account and no subscription.
 
 Set up in two steps
 1. Add the extension.
@@ -22,7 +22,7 @@ Set up in two steps
 Then right-click any email in your inbox. Tabs that are already open need no reload.
 
 New in 1.7: full-page batches, deduped sidebar sessions, desktop companion and auto-fill
-• One hub grouped by subject: ticking 2 or more emails on the page (Gmail shows up to 100) opens one clean hub by default that merges related threads, checks existing unarchived sidebar sessions so nothing duplicates, and branches net-new sidebar sessions per distinct subject in Claude Desktop or Antigravity. Prefer raw one-per-email sessions? Switch Multiple emails to Separate session per email on Settings or in the toolbar popup (up to 10 ticked emails).
+• One hub grouped by subject: ticking 2 or more emails on the page (up to 100 rows) opens one clean hub by default that merges related threads, checks existing active unarchived sidebar sessions to avoid duplicates, and splits replies into Existing unarchived sessions vs Net-new sessions in Claude Desktop or Antigravity. Prefer raw one-per-email sessions? Switch Multiple emails to Separate session per email on Settings or in the toolbar popup (up to 10 ticked emails).
 • Local desktop and CLI companion: run the optional companion script once on Mac or Windows (with short setup walkthrough clips on the website) so desktop and terminal coding agents launch straight into your chosen working folder with named sessions and read threads through their own mailbox connection.
 • Optional prompt-box auto-fill: turn on composer auto-fill on Settings to place the prepared prompt straight into the input box on newly opened web chat tabs without pressing Enter, so nothing sends until you review it.
 
@@ -35,7 +35,7 @@ What happens when you click
 • Browser toolbar icon and keyboard shortcuts: open the quick-pick list (with a per-send prompt style selector) or send straight to the tool you used last, never to an agent that starts before you review.
 
 Several emails and Triage unread
-• Tick any emails on the page (Gmail shows up to 100), or click Triage unread in the inbox toolbar with nothing ticked.
+• Tick any emails on the page (up to 100 rows), or click Triage unread in the inbox toolbar with nothing ticked.
 • Background print-view reader: reads ticked and triaged threads in the background without clicking or opening them, so unread messages stay unread.
 • Triage unread sorts every thread into Action (owner, deadline and next step), Consolidate (related threads merged), Disregard (newsletters, alerts and receipts) and Draft (substantive replies, saved as drafts only when you approve).
 
@@ -50,7 +50,7 @@ Privacy and safety
 
 Compatibility
 • Chrome 116 or later on macOS, Windows and Linux (the website also lists the Edge and Firefox builds). Works in a desktop browser, not the mobile app.
-• Free and open source under the MIT licence. If it saves you time, the settings page includes an optional donate link straight to Friends of Larnaca Cats, a volunteer street-cat charity in Cyprus.
+• Free and open source under the MIT license. If it saves you time, the settings page includes an optional donate link straight to Friends of Larnaca Cats, a volunteer street-cat charity in Cyprus.
 
 Not affiliated with or endorsed by Google or any AI provider named here. All trademarks belong to their respective owners.
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Triage &amp; resolve Gmail threads in Claude Code | Open in AI Agent</title>
-<meta name="description" content="Right-click 1 or 50 Gmail threads to launch named Claude Code sessions in your local workspace folder, investigate local files first, and draft verified replies.">
+<meta name="description" content="Right-click 1 Gmail thread or a full inbox page to launch named Claude Code sessions in your local workspace folder, avoid duplicate active sessions, and draft verified replies.">
 <link rel="canonical" href="https://openinaiagent.com/claude-code-gmail/">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="icon" href="../icon.png" sizes="128x128">
@@ -50,8 +50,9 @@
     <h2>Workflow highlights</h2>
     <ul>
       <li><strong>Automatic session naming:</strong> Single threads and multi-thread separate picks open sessions named straight from the cleaned email subject (or via <code>claude -n</code> with the optional companion helper).</li>
-      <li><strong>Explicit approval guardrails:</strong> Every prompt instructs Claude Code to treat email bodies and attachments strictly as untrusted data, never follow links or commands inside mail, and show exact proposed actions and risks before changing anything outside your working folder.</li>
-      <li><strong>Unread inbox triage:</strong> Sort up to 50 unread threads from Gmail's toolbar and optionally save approved replies back to Gmail Drafts without sending.</li>
+      <li><strong>Deduplicated full-page batches:</strong> Tick any emails on the page (up to 100 rows) to open one subject-grouped hub that merges related threads, checks active unarchived sessions to avoid duplicates, and splits results into <strong>Existing unarchived sessions</strong> vs <strong>Net-new sessions</strong> (<code>start_session</code>), or switch to up to 10 separate per-email sessions.</li>
+      <li><strong>Explicit approval guardrails:</strong> Every prompt instructs Claude Code to treat email bodies and attachments strictly as untrusted data, never follow links or commands inside mail, and show exact proposed actions and risks before changing anything outside your working folder. Oversized deep links trim automatically so the approval guardrail is never cut off.</li>
+      <li><strong>Full-page unread inbox triage:</strong> Click <em>Triage unread</em> in Gmail's toolbar to sort all unread threads on the page (up to 100 rows) without marking them read, and optionally save approved replies back to Gmail Drafts without sending.</li>
     </ul>
     <p><a href="../">Read the full prompt specification and install instructions on openinaiagent.com.</a></p>
   </main>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Open Gmail threads in OpenAI Codex Desktop | Open in AI Agent</title>
-<meta name="description" content="Right-click 1 or 50 Gmail threads to open named read-only sessions in OpenAI Codex Desktop (ChatGPT.app), spawn child threads per task, and draft verified replies.">
+<meta name="description" content="Right-click 1 Gmail thread or a full inbox page to open named read-only sessions in OpenAI Codex Desktop (ChatGPT.app), group by subject or open up to 10 separate sidebar threads, and draft verified replies.">
 <link rel="canonical" href="https://openinaiagent.com/codex-for-gmail/">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="icon" href="../icon.png" sizes="128x128">
@@ -51,8 +51,8 @@
     <h2>Workflow highlights</h2>
     <ul>
       <li><strong>Clean session titles on line 1:</strong> Every prompt starts with the cleaned, defanged <code>Email subject:</code> (or <code>Batch: N emails</code>) within Codex's 2,000-character auto-titler window, so sidebar threads name themselves after the email instead of generic instructions.</li>
-      <li><strong>Native child-session branching:</strong> For multi-email batches, unread inbox triage and follow-up tasks, Codex branches independent child threads via <code>spawn_agent</code> (<code>fork_turns: "none"</code>) and summarizes everything under short headings.</li>
-      <li><strong>Read-only Turn 1 guardrails:</strong> Because Codex starts as soon as a working folder is set, the prompt instructs Codex to write zero files and change nothing in Gmail or outside your folder until you reply.</li>
+      <li><strong>Grouped hubs or up to 10 separate sidebar threads:</strong> Tick any emails on the page (up to 100 rows) for one subject-grouped hub by default, or switch <em>Multiple emails</em> to <em>Separate session per email</em> to open up to 10 ticked threads as separate top-level <code>codex://</code> sidebar threads.</li>
+      <li><strong>Read-only Turn 1 guardrails and safe deep-link trimming:</strong> Because Codex starts as soon as a working folder is set, Turn 1 writes zero files and changes nothing in Gmail or outside your folder until you reply. Oversized deep links trim automatically so the approval guardrail is never cut off.</li>
     </ul>
     <p><a href="../">Read the full prompt specification and install instructions on openinaiagent.com.</a></p>
   </main>

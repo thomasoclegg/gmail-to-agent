@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Open Gmail threads in Google Antigravity (agy) &amp; Gemini | Open in AI Agent</title>
-<meta name="description" content="Open Gmail threads directly in Google Antigravity (agy CLI), Gemini CLI or Gemini Web. Free, 100% local Chrome, Edge and Firefox extension with prompt-injection defanging.">
+<meta name="description" content="Open 1 Gmail thread or a full inbox page directly in Google Antigravity, Gemini CLI, or Gemini Web with active unarchived sidebar session deduplication. Free, 100% local, MIT open source.">
 <link rel="canonical" href="https://openinaiagent.com/antigravity-gemini-gmail/">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="icon" href="../icon.png" sizes="128x128">
@@ -49,8 +49,9 @@
 
     <h2>How direct Antigravity and Gemini launching works</h2>
     <ul>
-      <li><strong>Antigravity (<code>agy</code>) and Gemini CLI:</strong> Tick Antigravity or Gemini CLI in Settings, run the zero-dependency installer (<code>node host/install.mjs</code>), and grant optional Native Messaging access. Right-clicking an email spawns a named session in your configured workspace folder with full access to your local skills and Gmail plugin.</li>
-      <li><strong>Gemini Web auto-fill:</strong> Prefer the browser? Enable optional composer auto-fill in Settings so clicking <em>Ask Gemini</em> opens <code>gemini.google.com/app</code> and populates the prompt box automatically, including separate tabs when 2 to 5 emails are ticked.</li>
+      <li><strong>Antigravity (<code>agy</code>) and Gemini CLI:</strong> Tick Antigravity or Gemini CLI in Settings, run the zero-dependency installer (<code>node host/install.mjs</code>), and grant optional Native Messaging access. Right-clicking an email or selecting a full Gmail page (up to 100 rows) launches a named session in your configured workspace folder with full access to your local skills and Gmail plugin.</li>
+      <li><strong>Deduplicated sidebar sessions:</strong> For multi-email batches and <em>Triage unread</em>, Antigravity checks active unarchived sidebar sessions first (excluding hubs and itself), links matching threads under <strong>Existing unarchived sessions</strong> instead of creating duplicates, and opens standalone <strong>Net-new sessions</strong> via <code>CreateConversation</code> only for truly new matters.</li>
+      <li><strong>Gemini Web auto-fill:</strong> Prefer the browser? Enable optional composer auto-fill in Settings so clicking <em>Ask Gemini</em> opens <code>gemini.google.com/app</code> and populates the prompt box automatically, either as one grouped hub or up to 10 separate tabs.</li>
     </ul>
     <p><a href="../">See the full installation guide and prompt architecture on openinaiagent.com.</a></p>
   </main>
