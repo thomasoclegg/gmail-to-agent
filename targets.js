@@ -100,14 +100,15 @@ const AUTOFILL_HOSTS = {
 };
 
 // How several ticked emails are opened (1.6.0): one named session per email (up to SEPARATE_CAP; larger selections
-// stay one batch so too many tabs or windows never open at once), or one combined hub for all selected emails (uncapped).
-const BULK_CAP = Infinity;
+// stay one batch so too many tabs or windows never open at once), or one combined hub for all selected emails on the
+// page (Gmail lists at most 100 rows per page; BULK_CAP = 500 stays finite and JSON-safe).
+const BULK_CAP = 500;
 const SEPARATE_CAP = 10;
 const BULK_MODES = [
   {
     id: 'batch',
     name: 'One hub grouped by subject',
-    note: 'Hands all ticked emails to one hub that merges related threads and branches one sidebar session per subject.',
+    note: 'Hands all ticked emails on the page to one hub that merges related threads and branches one sidebar session per subject.',
   },
   {
     id: 'separate',
@@ -410,7 +411,7 @@ function defang(text) {
 
 const UNINSTALL_URL = 'https://openinaiagent.com/uninstall/';
 const RELEASE_SERIES = '1.7';
-const WHATS_NEW_TEXT = 'Updated to 1.7: 50-email triage, cleaner summaries and desktop child sessions.';
+const WHATS_NEW_TEXT = 'Updated to 1.7: full-page email batches, deduped sidebar sessions and cleaner summaries.';
 const WHATS_NEW_URL = 'https://openinaiagent.com/#whats-new';
 const UPDATES_URL = 'https://openinaiagent.com/#updates';
 const CWS_REVIEW_URL = 'https://chromewebstore.google.com/detail/open-in-ai-agent-for-gmai/edkjbbalbddogimodiepllbkpglcihjk/reviews';

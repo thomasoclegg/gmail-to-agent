@@ -697,12 +697,12 @@ async function handOffSeparate({ platform, items, combinedPrompt }, tab) {
 
 // Launches one or several desktop agent sessions. Helper targets (Antigravity, Gemini CLI) go through the
 // companion Native Messaging host when permitted and installed, else the clipboard. Claude Code and Codex
-// always open their desktop app by deep link, never Terminal: when 2 to 5 separate sessions are requested and
+// always open their desktop app by deep link, never Terminal: when 2 to 10 separate sessions are requested and
 // the companion helper is permitted, openUrls opens each deep link via the OS URL handler so Chrome's one-link
 // gesture cap never drops sessions 2..N; otherwise batchUrl opens one combined desktop session.
 async function launchApp({ platform, folder = '', sessions, batchUrl = null }, tab) {
   const target = targetById(platform);
-  if (!tab || !target || target.kind !== 'app' || !Array.isArray(sessions) || !sessions.length || sessions.length > BULK_CAP) {
+  if (!tab || !target || target.kind !== 'app' || !Array.isArray(sessions) || !sessions.length || sessions.length > SEPARATE_CAP) {
     throw new Error('Bad app launch request');
   }
   const cleanFolder = typeof folder === 'string' ? defang(visibleText(folder)).replace(/[\r\n]+/g, ' ').trim() : '';

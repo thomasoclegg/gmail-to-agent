@@ -1,6 +1,6 @@
 # Chrome Web Store listing: Open in AI Agent for Gmail
 
-Paste-ready answers for the Developer Dashboard. Upload `dist/open-in-ai-agent-v1.7.5.zip`, built by `node scripts/package.mjs` (the Chrome package, manifest at the zip root, version 1.7.5).
+Paste-ready answers for the Developer Dashboard. Upload `dist/open-in-ai-agent-v1.7.6.zip`, built by `node scripts/package.mjs` (the Chrome package, manifest at the zip root, version 1.7.6).
 
 This one listing serves Chrome and every browser that installs from the Chrome Web Store: Chromium, Brave, Opera, Vivaldi, Arc and Perplexity Comet. Edge has its own store (`store/listing-edge.md`, same package) and Firefox its own package and store (`store/listing-firefox.md`). Safari is planned. Internet Explorer is retired and has no extensions.
 
@@ -21,8 +21,8 @@ Set up in two steps
 2. Tick the tools you use on the settings page that opens.
 Then right-click any email in your inbox. Tabs that are already open need no reload.
 
-New in 1.7: 50-email batches, separate sessions, desktop companion and auto-fill
-• One hub grouped by subject: ticking 2 or more emails (uncapped) opens one clean hub by default that merges related threads, checks existing unarchived sidebar sessions so nothing duplicates, and branches net-new sidebar sessions per distinct subject in Claude Desktop or Antigravity. Prefer raw one-per-email sessions? Switch Multiple emails to Separate session per email on Settings or in the toolbar popup (up to 10 ticked emails).
+New in 1.7: full-page batches, deduped sidebar sessions, desktop companion and auto-fill
+• One hub grouped by subject: ticking 2 or more emails on the page (Gmail shows up to 100) opens one clean hub by default that merges related threads, checks existing unarchived sidebar sessions so nothing duplicates, and branches net-new sidebar sessions per distinct subject in Claude Desktop or Antigravity. Prefer raw one-per-email sessions? Switch Multiple emails to Separate session per email on Settings or in the toolbar popup (up to 10 ticked emails).
 • Local desktop and CLI companion: run the optional companion script once on Mac or Windows (with short setup walkthrough clips on the website) so desktop and terminal coding agents launch straight into your chosen working folder with named sessions and read threads through their own mailbox connection.
 • Optional prompt-box auto-fill: turn on composer auto-fill on Settings to place the prepared prompt straight into the input box on newly opened web chat tabs without pressing Enter, so nothing sends until you review it.
 
@@ -35,7 +35,7 @@ What happens when you click
 • Browser toolbar icon and keyboard shortcuts: open the quick-pick list (with a per-send prompt style selector) or send straight to the tool you used last, never to an agent that starts before you review.
 
 Several emails and Triage unread
-• Tick up to 50 emails, or click Triage unread in the inbox toolbar with nothing ticked.
+• Tick any emails on the page (Gmail shows up to 100), or click Triage unread in the inbox toolbar with nothing ticked.
 • Background print-view reader: reads ticked and triaged threads in the background without clicking or opening them, so unread messages stay unread.
 • Triage unread sorts every thread into Action (owner, deadline and next step), Consolidate (related threads merged), Disregard (newsletters, alerts and receipts) and Draft (substantive replies, saved as drafts only when you approve).
 

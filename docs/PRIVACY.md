@@ -1,6 +1,6 @@
 # Privacy policy: Open in AI Agent for Gmail
 
-Last updated: 9 December 2026 (version 1.7.5)
+Last updated: 9 December 2026 (version 1.7.6)
 
 This extension runs entirely on your computer. It has no server, no analytics and no tracking. The only requests it makes itself go to Gmail, for the print view of emails you chose (see below). Nothing is sent to me.
 
@@ -24,11 +24,11 @@ It does not use the body or attachments, and Codex does not get the subject. It 
 
 If you picked it from an inbox row, the extension opens that thread first so it can read it. Gmail marks the thread as read, as it does whenever you open one. The extension then expands the thread's messages. The extension does not read attachment contents, other threads or anything else in your mailbox. If it cannot read the thread, it uses only the subject and the Gmail link, and says so.
 
-**Several emails at once** (two or more ticked in the inbox list, uncapped, or Triage unread):
+**Several emails at once** (two or more ticked on the current Gmail page, which shows up to 100 rows, or Triage unread):
 
 - For any AI: the mailbox address and account number, and each ticked thread's ID, subject and preview as the inbox list shows them.
 - Claude Code gets each thread's ID, Gmail link and subject in its prompt. Codex gets the IDs and links only.
-- For a web AI or "Copy N emails for any AI", also the full text of each ticked thread from Gmail's print view of it: each message's sender, recipients, date and text. Attachment contents are not read.
+- For a web AI or "Copy N emails for any AI", also the text of each ticked thread from Gmail's print view of it (each message's sender, recipients, date and text), packed within the clipboard batch size limit with any remaining threads listed by Gmail link. Attachment contents are not read.
 
 **Triage unread** (the button in Gmail's toolbar with nothing ticked, from 1.4.0) reads the same details as above for all unread emails on the page of the list you are looking at. It finds them in the list as Gmail draws it and never clicks or opens one.
 

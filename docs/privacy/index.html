@@ -37,7 +37,7 @@
   </header>
   <main>
     <h1>Privacy policy: Open in AI Agent for Gmail</h1>
-    <p class="meta">Last updated: 9 December 2026 (version 1.7.5)</p>
+    <p class="meta">Last updated: 9 December 2026 (version 1.7.6)</p>
     <p>This extension runs entirely on your computer. It has no server, no analytics and no tracking. The only requests it makes itself go to Gmail, for the print view of emails you chose (see below). Nothing is sent to me.</p>
     <h2>What it reads, and when</h2>
     <p>When you right-click in Gmail, it checks whether you clicked an email so it can add its items to the menu. In the inbox list it also notes which emails are ticked, by thread ID only, so the menu can offer them together. The toolbar list, the keyboard shortcuts and the extension's button in Gmail's toolbar make the same check in the Gmail tab you are on: whether a thread is open and which emails are ticked. The button uses it only to choose its label. On a tab that is not Gmail, the toolbar list and the second shortcut check only whether text is selected there (see Selected text below). It reads an email's details only after you pick one of its items, and only for the threads you picked it for. What it reads depends on what you pick.</p>
@@ -55,11 +55,11 @@
     <li>from the thread you chose only: the subject, each sender's name and email address, each message's date, any attachment filenames Gmail displays, and the text of each message as Gmail shows it.</li>
     </ul>
     <p>If you picked it from an inbox row, the extension opens that thread first so it can read it. Gmail marks the thread as read, as it does whenever you open one. The extension then expands the thread's messages. The extension does not read attachment contents, other threads or anything else in your mailbox. If it cannot read the thread, it uses only the subject and the Gmail link, and says so.</p>
-    <p><strong>Several emails at once</strong> (two or more ticked in the inbox list, uncapped, or Triage unread):</p>
+    <p><strong>Several emails at once</strong> (two or more ticked on the current Gmail page, which shows up to 100 rows, or Triage unread):</p>
     <ul>
     <li>For any AI: the mailbox address and account number, and each ticked thread's ID, subject and preview as the inbox list shows them.</li>
     <li>Claude Code gets each thread's ID, Gmail link and subject in its prompt. Codex gets the IDs and links only.</li>
-    <li>For a web AI or "Copy N emails for any AI", also the full text of each ticked thread from Gmail's print view of it: each message's sender, recipients, date and text. Attachment contents are not read.</li>
+    <li>For a web AI or "Copy N emails for any AI", also the text of each ticked thread from Gmail's print view of it (each message's sender, recipients, date and text), packed within the clipboard batch size limit with any remaining threads listed by Gmail link. Attachment contents are not read.</li>
     </ul>
     <p><strong>Triage unread</strong> (the button in Gmail's toolbar with nothing ticked, from 1.4.0) reads the same details as above for all unread emails on the page of the list you are looking at. It finds them in the list as Gmail draws it and never clicks or opens one.</p>
     <p>To get a print view, the extension asks Gmail for it from your Gmail tab, signed in as you already are, the same way the page itself would. It does not open, click or change anything in Gmail, so an unread email stays unread (checked on a real Gmail account on 4 November 2026). Apart from opening a thread you picked from an inbox row (above), the extension itself changes nothing in Gmail: it sends nothing, saves no draft and changes no label.</p>

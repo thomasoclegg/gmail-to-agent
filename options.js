@@ -969,7 +969,7 @@ function showUpdateNotice() {
       updateNoticeMode = isUpdate ? 'update' : 'review';
       if (isUpdate) {
         $('update-title').textContent = `Updated to ${RELEASE_SERIES}.`;
-        $('update-body').textContent = '50-email triage, cleaner summaries and desktop child sessions.';
+        $('update-body').textContent = 'Full-page email batches, deduped sidebar sessions and cleaner summaries.';
         $('update-primary').textContent = "What's new";
         $('update-primary').href = WHATS_NEW_URL;
         $('update-secondary').textContent = 'Get release notes by email';

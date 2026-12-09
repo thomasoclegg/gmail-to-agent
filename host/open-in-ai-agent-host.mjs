@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Optional local Native Messaging companion host for Open in AI Agent (v1.7.5).
+// Optional local Native Messaging companion host for Open in AI Agent (v1.7.6).
 // Zero external dependencies. Receives one JSON message on stdin (32-bit LE length prefix),
 // checks installed desktop/CLI agents or spawns requested agent sessions, and replies on stdout.
 
@@ -8,10 +8,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 
-const VERSION = '1.7.5';
+const VERSION = '1.7.6';
 const HOME = os.homedir();
 const IS_WIN = process.platform === 'win32';
 const MAX_SEPARATE_URLS = 10;
+const MAX_SESSIONS = MAX_SEPARATE_URLS;
 const SAFE_DEEP_LINK = /^(?:claude:\/\/code\/new|codex:\/\/threads\/new)(?:\?[A-Za-z0-9_.!~*'()%&=-]*)?$/;
 
 function nvmBinDirs() {
@@ -391,6 +392,7 @@ function handleMessage(msg) {
     if (!bin) return { ok: false, error: `${agent} was not found on this computer.` };
     const sessions = Array.isArray(msg.sessions) ? msg.sessions : [];
     if (!sessions.length) return { ok: false, error: 'No session prompt received.' };
+    if (sessions.length > MAX_SESSIONS) return { ok: false, error: 'Too many sessions.' };
     if (!IS_WIN && agent === 'antigravity' && bin.endsWith('.app')) {
       const cleanFolder = typeof msg.folder === 'string' ? msg.folder.replace(/[\x00-\x1f\x7f]/g, ' ').trim() : '';
       const folderLine = cleanFolder ? `Working folder: ${cleanFolder}\n\n` : '';
